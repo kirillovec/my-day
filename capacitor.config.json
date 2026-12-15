@@ -1,0 +1,6 @@
+{
+  "appId": "com.myday.planner",
+  "appName": "My Day",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
