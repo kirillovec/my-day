@@ -22,3 +22,6 @@ Cloud sync stores one JSON payload per user; it currently replaces the saved pay
 ## APK
 
 GitHub Actions workflow `.github/workflows/android-apk.yml` builds a debug APK on push to `main` or `master` and uploads artifact `my-day-debug-apk`. This is a debug build, not a Play Store release.
+
+
+Build workflow: see the Actions tab for the debug APK artifact.
