@@ -25,3 +25,6 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` builds a debug APK o
 
 
 Build workflow: see the Actions tab for the debug APK artifact.
+
+
+Android build workflow updated: SDK packages are installed explicitly.
