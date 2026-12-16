@@ -321,7 +321,7 @@ const LANG_KEY = 'my-day-lang';
 const OVERRIDE_KEY = 'my-day-override';
 const THEME_KEY = 'my-day-theme';
 const TAB_VISIBILITY_KEY = 'my-day-tab-visibility-v1';
-const defaultTabVisibility = {focus:true,goals:true,habits:true,notes:true,stats:true,settings:true};
+const defaultTabVisibility = {focus:false,goals:false,habits:false,notes:false,stats:false,settings:false};
 let tabVisibility = {...defaultTabVisibility};
 try { tabVisibility = {...tabVisibility, ...JSON.parse(localStorage.getItem(TAB_VISIBILITY_KEY)||'{}')}; } catch {}
 
