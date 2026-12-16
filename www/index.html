@@ -691,14 +691,18 @@ async function finishAuth(session,message){
   if(!session){ cloudStatus(message); return; }
   cloudUser=session;
   const remote=await cloudLoad(session);
-  if(remote && hasPlannerData(state) && hasPlannerData(remote)){
+  const localHasData=hasPlannerData(state);
+  const remoteHasData=hasPlannerData(remote);
+  if(localHasData && remoteHasData){
     cloudStatus('На устройстве и в облаке есть данные. Выбери загрузку из облака или синхронизацию устройства.');
-  }else if(remote){
+  }else if(remoteHasData){
     useRemoteState(remote);
     cloudStatus('Облачные данные загружены.');
-  }else{
+  }else if(localHasData){
     await cloudSave(session,state);
     cloudStatus('Облачная копия создана.');
+  }else{
+    cloudStatus('Аккаунт подключён. Добавь данные и нажми «Синхронизировать».');
   }
 }
 function authReady(){ if(!cloudConfigured()){ cloudStatus('Supabase not configured'); return false; } return true; }
@@ -719,7 +723,7 @@ $('loadCloudBtn').onclick = async ()=>{
   if(!confirm('Заменить текущие данные устройства данными из облака? Перед продолжением рекомендуется экспортировать резервную копию.')) return;
   try{
     const remote=await cloudLoad(cloudUser);
-    if(!remote){ cloudStatus('В облаке пока нет данных.'); return; }
+    if(!hasPlannerData(remote)){ cloudStatus('В облаке пока нет данных.'); return; }
     useRemoteState(remote);
     cloudStatus('Данные загружены из облака.');
   }catch(e){ cloudStatus(e.message); }
@@ -731,13 +735,18 @@ if(cloudConfigured()){
     if(s){
       cloudUser=s;
       const remote=await cloudLoad(s);
-      if(remote && hasPlannerData(state) && hasPlannerData(remote)){
+      const localHasData=hasPlannerData(state);
+      const remoteHasData=hasPlannerData(remote);
+      if(localHasData && remoteHasData){
         cloudStatus('На устройстве и в облаке есть данные. Проверь их перед синхронизацией.');
-      }else if(remote){
+      }else if(remoteHasData){
         useRemoteState(remote);
         cloudStatus('Облачные данные загружены.');
+      }else if(localHasData){
+        await cloudSave(s,state);
+        cloudStatus('Локальные данные сохранены в облаке.');
       }else{
-        cloudStatus('Аккаунт подключён. Нажми «Синхронизировать», чтобы сохранить данные в облаке.');
+        cloudStatus('Аккаунт подключён. Добавь данные и нажми «Синхронизировать».');
       }
     }
   }).catch(e=>cloudStatus(e.message));
