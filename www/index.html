@@ -40,6 +40,11 @@ main{max-width:1060px;margin:auto;padding:16px}
 .tab.active,button.primary{background:var(--navy);color:white}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #00000008}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.calendar-period{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;min-width:220px}
+.calendar-period select{width:auto;min-width:120px;padding:9px 10px;font-weight:650}
+#yearPicker{min-width:92px}
+@media(max-width:600px){.calendar-period{order:0;min-width:100%;}.calendar-period select{flex:1;}}
+
 h2{font-size:18px;margin:0}
 h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:13px}
@@ -153,9 +158,12 @@ textarea{min-height:180px;resize:vertical}
   <section id="calendar" class="view">
     <div class="panel">
       <div class="panel-head">
-        <button id="prevMonth">‹</button>
-        <h2 id="monthTitle"></h2>
-        <button id="nextMonth">›</button>
+        <button id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+        <div class="calendar-period">
+          <select id="monthPicker" aria-label="Выбрать месяц"></select>
+          <select id="yearPicker" aria-label="Выбрать год"></select>
+        </div>
+        <button id="nextMonth" aria-label="Следующий месяц">›</button>
       </div>
       <div class="grid" id="calendarGrid"></div>
       <p class="muted" id="calendarHint">Нажмите на дату, чтобы открыть задачи этого дня.</p>
@@ -526,7 +534,16 @@ function renderCalendar(){
   const first = (new Date(y,m,1).getDay()+6)%7;
   const days = new Date(y,m+1,0).getDate();
   const locale = {ru:'ru-RU',en:'en-US',uk:'uk-UA',de:'de-DE',fr:'fr-FR',es:'es-ES',pt:'pt-PT',tr:'tr-TR'}[lang]||'ru-RU';
-  $('monthTitle').textContent = new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(month);
+  const monthPicker=$('monthPicker'), yearPicker=$('yearPicker');
+  const monthNames=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2020,i,1)));
+  monthPicker.innerHTML=monthNames.map((name,i)=>`<option value="${i}">${name}</option>`).join('');
+  monthPicker.value=String(m);
+  const currentYear=getNow().getFullYear();
+  const taskYears=state.tasks.map(x=>Number((x.date||'').slice(0,4))).filter(Number.isFinite);
+  const minYear=Math.min(currentYear-10,y,...taskYears);
+  const maxYear=Math.max(currentYear+10,y,...taskYears);
+  yearPicker.innerHTML=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(year=>`<option value="${year}">${year}</option>`).join('');
+  yearPicker.value=String(y);
   const names = lang==='en'?['Mo','Tu','We','Th','Fr','Sa','Su']:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
   let html = names.map(n=>`<div class="muted" style="text-align:center">${n}</div>`).join('') + Array(first).fill('<div></div>').join('');
   for(let i=1;i<=days;i++){
@@ -623,6 +640,8 @@ document.addEventListener('click', e => {
 $('notesArea').oninput = e => { state.notes=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); };
 $('prevMonth').onclick = ()=>{ month.setMonth(month.getMonth()-1); renderCalendar(); };
 $('nextMonth').onclick = ()=>{ month.setMonth(month.getMonth()+1); renderCalendar(); };
+$('monthPicker').onchange = e=>{ month.setMonth(Number(e.target.value)); renderCalendar(); };
+$('yearPicker').onchange = e=>{ month.setFullYear(Number(e.target.value)); renderCalendar(); };
 
 $('exportBtn').onclick = ()=>{
   const a=document.createElement('a');
