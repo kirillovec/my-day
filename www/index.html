@@ -147,9 +147,6 @@ textarea{min-height:180px;resize:vertical}
         <h2 id="tasksTitle">Задачи на сегодня</h2>
         <span class="pill" id="taskCount">0</span>
       </div>
-      <div class="search-box">
-        <input id="searchInput" placeholder="Поиск задач...">
-      </div>
       <div class="form" id="taskForm">
         <input id="taskInput" placeholder="Добавить задачу..." required maxlength="120">
         <input id="taskTime" type="time">
@@ -561,16 +558,12 @@ async function loadWeather(){
 function render(){
   const viewDate = selectedDate || today();
   let tasks = state.tasks.filter(x => x.date === viewDate);
-  if(searchQuery){
-    const q = searchQuery.toLowerCase();
-    tasks = tasks.filter(x => x.title.toLowerCase().includes(q));
-  }
   const done = state.tasks.filter(x=>x.done).length;
   const rate = state.tasks.length ? Math.round(done/state.tasks.length*100) : 0;
   $('taskCount').textContent = tasks.length;
   $('tasksTitle').textContent = selectedDate ? `${t.tasksFor} ${selectedDate}` : t.tasksTitle;
 
-  $('taskList').innerHTML = tasks.length ? tasks.sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(task =>
+  $('taskList').innerHTML = tasks.length ? tasks.map(task =>
     `<div class="task">
       <input type="checkbox" data-check="${task.id}" ${task.done?'checked':''}>
       <div class="task-main">
@@ -667,10 +660,12 @@ $('tabs').onclick = e => {
 
 $('taskForm').onsubmit = e => {
   e.preventDefault();
+  const title = $('taskInput').value.trim();
+  if(!title) { $('taskInput').focus(); return; }
   const date = selectedDate || today();
   state.tasks.push({
     id: crypto.randomUUID(),
-    title: $('taskInput').value.trim(),
+    title,
     time: $('taskTime').value,
     date,
     done: false,
@@ -678,6 +673,7 @@ $('taskForm').onsubmit = e => {
   });
   $('taskInput').value=''; $('taskTime').value=''; $('taskRepeat').value='';
   save();
+  $('taskInput').focus();
 };
 
 $('goalForm').onsubmit = e => {
@@ -686,7 +682,7 @@ $('goalForm').onsubmit = e => {
   $('goalInput').value=''; $('goalDate').value=''; save();
 };
 
-$('searchInput').oninput = e => { searchQuery = e.target.value.trim(); render(); };
+
 
 document.addEventListener('change', e => {
   const d = e.target.dataset;
