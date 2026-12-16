@@ -24,7 +24,7 @@ header{background:var(--header);color:white;padding:18px max(16px,calc((100vw - 
 .header-actions{display:flex;gap:8px;align-items:center}
 .icon-btn{background:var(--stat-bg);border:0;color:white;width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .icon-btn:hover{filter:brightness(1.15)}
-.datetime-line{font-size:13px;color:var(--stat-text);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.datetime-line{font-size:13px;color:var(--stat-text);margin-top:10px;display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;align-items:center}.live-time{font-size:24px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.3px}.top{position:relative}.top .live-time{position:absolute;left:50%;transform:translateX(-50%)}.tab-setting{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.tab-setting input{width:18px;height:18px;accent-color:var(--blue)}.tab-setting label{flex:1}
 .datetime-line strong{color:#fff;font-weight:600}
 .weather{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px;font-size:13px}
 h1{font-size:26px;margin:8px 0 4px}
@@ -95,6 +95,7 @@ textarea{min-height:180px;resize:vertical}
 <header>
   <div class="top">
     <div class="brand">MY DAY</div>
+    <div class="live-time" id="liveTime">—</div>
     <div class="header-actions">
       <button id="themeBtn" class="icon-btn" title="Theme">🌙</button>
       <button id="notifyBtn" class="icon-btn" title="Notifications">🔔</button>
@@ -103,7 +104,6 @@ textarea{min-height:180px;resize:vertical}
   </div>
   <div class="datetime-line">
     <span id="liveDate">—</span>
-    <span id="liveTime">—</span>
     <span id="weatherBox" class="weather hidden">—</span>
   </div>
   <h1 id="heroTitle">Планируй. Действуй.</h1>
@@ -121,7 +121,7 @@ textarea{min-height:180px;resize:vertical}
     <button class="tab" data-tab="calendar" id="tabCalendar">Календарь</button>
     <button class="tab" data-tab="focus" id="tabFocus">Фокус</button>
     <button class="tab" data-tab="goals" id="tabGoals">Цели</button>
-    <button class="tab" data-tab="habits" id="tabHabits">Привычки</button>
+    <button class="tab" data-tab="habits" id="tabHabits">Ближайшие</button>
     <button class="tab" data-tab="notes" id="tabNotes">Заметки</button>
     <button class="tab" data-tab="stats" id="tabStats">Статистика</button>
     <button class="tab" data-tab="settings" id="tabSettings">Профиль</button>
@@ -198,12 +198,8 @@ textarea{min-height:180px;resize:vertical}
 
   <section id="habits" class="view">
     <div class="panel">
-      <h2 id="habitsTitle">Полезные привычки</h2>
-      <form class="form" id="habitForm" style="grid-template-columns:1fr auto">
-        <input id="habitInput" placeholder="Новая привычка..." required maxlength="80">
-        <button class="primary" id="addHabitBtn">Добавить</button>
-      </form>
-      <div id="habitList"></div>
+      <div class="panel-head"><h2 id="habitsTitle">Ближайшие</h2><span class="pill" id="upcomingCount">0</span></div>
+      <div id="upcomingList"></div>
     </div>
   </section>
 
@@ -240,6 +236,16 @@ textarea{min-height:180px;resize:vertical}
       </div>
       <p class="muted" id="cloudStatus">Облачная синхронизация не настроена.</p>
 
+      <h3 style="margin-top:20px" id="tabVisibilityTitle">Отображение вкладок</h3>
+      <p class="muted" id="tabVisibilityDesc">Выберите, какие разделы показывать в главном меню. «Сегодня» и «Календарь» всегда доступны.</p>
+      <div id="tabVisibilityOptions">
+        <div class="tab-setting"><label for="showFocus">Фокус</label><input id="showFocus" type="checkbox" checked></div>
+        <div class="tab-setting"><label for="showGoals">Цели</label><input id="showGoals" type="checkbox" checked></div>
+        <div class="tab-setting"><label for="showUpcoming">Ближайшие</label><input id="showUpcoming" type="checkbox" checked></div>
+        <div class="tab-setting"><label for="showNotes">Заметки</label><input id="showNotes" type="checkbox" checked></div>
+        <div class="tab-setting"><label for="showStats">Статистика</label><input id="showStats" type="checkbox" checked></div>
+        <div class="tab-setting"><label for="showProfile">Профиль</label><input id="showProfile" type="checkbox" checked></div>
+      </div>
       <h3 style="margin-top:20px" id="langTitle">Язык интерфейса</h3>
       <select id="langSelect" style="margin-bottom:16px">
         <option value="ru">Русский</option>
@@ -313,19 +319,23 @@ const KEY = 'my-day-data-v2';
 const LANG_KEY = 'my-day-lang';
 const OVERRIDE_KEY = 'my-day-override';
 const THEME_KEY = 'my-day-theme';
+const TAB_VISIBILITY_KEY = 'my-day-tab-visibility-v1';
+const defaultTabVisibility = {focus:true,goals:true,habits:true,notes:true,stats:true,settings:true};
+let tabVisibility = {...defaultTabVisibility};
+try { tabVisibility = {...tabVisibility, ...JSON.parse(localStorage.getItem(TAB_VISIBILITY_KEY)||'{}')}; } catch {}
 
 const i18n = {
   ru: {
     heroTitle:'Планируй. Действуй.', heroSub:'Твой день под контролем.',
     labelTotal:'Всего задач', labelDone:'Выполнено', labelProgress:'Прогресс',
-    tabToday:'Сегодня', tabCalendar:'Календарь', tabFocus:'Фокус', tabGoals:'Цели', tabHabits:'Привычки',
+    tabToday:'Сегодня', tabCalendar:'Календарь', tabFocus:'Фокус', tabGoals:'Цели', tabHabits:'Ближайшие',
     tabNotes:'Заметки', tabStats:'Статистика', tabSettings:'Профиль',
     tasksTitle:'Задачи на сегодня', addTask:'Добавить', taskPlaceholder:'Добавить задачу...',
     noTasks:'На сегодня задач нет. Добавь первую.', noTime:'Без времени', searchPlaceholder:'Поиск задач...',
     calendarHint:'Нажмите на дату, чтобы открыть задачи этого дня.',
     goalsTitle:'Мои цели', goalPlaceholder:'Новая цель...', noGoals:'Добавь цель, к которой хочешь прийти.',
-    habitsTitle:'Полезные привычки', habitPlaceholder:'Новая привычка...', noHabits:'Добавь привычку, которую хочешь закрепить.',
-    habitMeta:'Отметь выполнение сегодня', notesTitle:'Заметки', autoSave:'Автосохранение',
+    habitsTitle:'Ближайшие события', habitPlaceholder:'Новая привычка...', noHabits:'В календаре пока нет записей.',
+    habitMeta:'', notesTitle:'Заметки', autoSave:'Автосохранение',
     notesPlaceholder:'Идеи, мысли, важные записи...',
     statsTitle:'Статистика', sTasks:'Задач создано', sDone:'Завершено', sGoals:'Активных целей',
     statsHint:'Данные хранятся на устройстве. Создавай резервную копию регулярно.',
@@ -343,14 +353,14 @@ const i18n = {
   en: {
     heroTitle:'Plan. Act.', heroSub:'Your day under control.',
     labelTotal:'Total tasks', labelDone:'Completed', labelProgress:'Progress',
-    tabToday:'Today', tabCalendar:'Calendar', tabFocus:'Focus', tabGoals:'Goals', tabHabits:'Habits',
+    tabToday:'Today', tabCalendar:'Calendar', tabFocus:'Focus', tabGoals:'Goals', tabHabits:'Upcoming',
     tabNotes:'Notes', tabStats:'Stats', tabSettings:'Profile',
     tasksTitle:'Tasks for today', addTask:'Add', taskPlaceholder:'Add a task...',
     noTasks:'No tasks for today. Add the first one.', noTime:'No time', searchPlaceholder:'Search tasks...',
     calendarHint:'Tap a date to open tasks for that day.',
     goalsTitle:'My goals', goalPlaceholder:'New goal...', noGoals:'Add a goal you want to achieve.',
-    habitsTitle:'Habits', habitPlaceholder:'New habit...', noHabits:'Add a habit you want to build.',
-    habitMeta:'Mark as done today', notesTitle:'Notes', autoSave:'Autosave',
+    habitsTitle:'Upcoming events', habitPlaceholder:'New habit...', noHabits:'No calendar entries yet.',
+    habitMeta:'', notesTitle:'Notes', autoSave:'Autosave',
     notesPlaceholder:'Ideas, thoughts, important notes...',
     statsTitle:'Statistics', sTasks:'Tasks created', sDone:'Completed', sGoals:'Active goals',
     statsHint:'Data is stored on this device. Make regular backups.',
@@ -420,7 +430,7 @@ function applyI18n(){
     tabNotes:t.tabNotes, tabStats:t.tabStats, tabSettings:t.tabSettings,
     tasksTitle: selectedDate ? `${t.tasksFor} ${selectedDate}` : t.tasksTitle,
     addTaskBtn:t.addTask, calendarHint:t.calendarHint, goalsTitle:t.goalsTitle, addGoalBtn:t.addTask,
-    habitsTitle:t.habitsTitle, addHabitBtn:t.addTask, notesTitle:t.notesTitle, autoSavePill:t.autoSave,
+    habitsTitle:t.habitsTitle, notesTitle:t.notesTitle, autoSavePill:t.autoSave,
     statsTitle:t.statsTitle, sTasksLabel:t.sTasks, sDoneLabel:t.sDone, sGoalsLabel:t.sGoals, statsHint:t.statsHint,
     settingsTitle:t.settingsTitle, settingsDesc:t.settingsDesc, langTitle:t.langTitle, accountTitle:t.accountTitle,
     accountDesc:t.accountDesc, loginBtn:t.login, signupBtn:t.signup, googleBtn:t.google, syncBtn:t.sync,
@@ -431,7 +441,6 @@ function applyI18n(){
   Object.entries(map).forEach(([id,val]) => { const el=$(id); if(el) el.textContent = val; });
   $('taskInput').placeholder = t.taskPlaceholder;
   $('goalInput').placeholder = t.goalPlaceholder;
-  $('habitInput').placeholder = t.habitPlaceholder;
   $('notesArea').placeholder = t.notesPlaceholder;
   $('searchInput').placeholder = t.searchPlaceholder || 'Search...';
   const rep = $('taskRepeat');
@@ -448,7 +457,7 @@ function updateLiveClock(){
   const now = getNow();
   const locale = {ru:'ru-RU',en:'en-US',uk:'uk-UA',de:'de-DE',fr:'fr-FR',es:'es-ES',pt:'pt-PT',tr:'tr-TR'}[lang]||'ru-RU';
   $('liveDate').innerHTML = '<strong>'+new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+'</strong>';
-  $('liveTime').innerHTML = '<strong>'+new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now)+'</strong>';
+  $('liveTime').textContent = new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
 }
 
 async function loadWeather(){
@@ -497,10 +506,12 @@ function render(){
       <div class="task-main ${g.done?'done':''}">${esc(g.title)}<div class="meta">${g.date||'—'}</div></div>
       <button class="delete" data-gdel="${g.id}">✕</button></div>`).join('') : `<div class="empty">${t.noGoals}</div>`;
 
-  $('habitList').innerHTML = state.habits.length ? state.habits.map(h =>
-    `<div class="item"><input type="checkbox" data-habit="${h.id}" ${state.habitChecks[today()+'_'+h.id]?'checked':''}>
-      <div class="task-main">${esc(h.title)}<div class="meta">${t.habitMeta}</div></div>
-      <button class="delete" data-hdel="${h.id}">✕</button></div>`).join('') : `<div class="empty">${t.noHabits}</div>`;
+  const upcoming = state.tasks.filter(x=>x.date && x.title).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+  $('upcomingCount').textContent = upcoming.length;
+  $('upcomingList').innerHTML = upcoming.length ? upcoming.map(x => {
+    const [yy,mm,dd]=x.date.split('-');
+    return `<div class="item"><div class="pill">${dd}.${mm}.${yy}</div><div class="task-main ${x.done?'done':''}">${esc(x.title)}${x.time?`<div class="meta">${esc(x.time)}</div>`:''}</div></div>`;
+  }).join('') : `<div class="empty">${t.noHabits}</div>`;
 
   $('notesArea').value = state.notes;
   $('sTasks').textContent = state.tasks.length;
@@ -587,26 +598,18 @@ $('goalForm').onsubmit = e => {
   $('goalInput').value=''; $('goalDate').value=''; save();
 };
 
-$('habitForm').onsubmit = e => {
-  e.preventDefault();
-  state.habits.push({id:crypto.randomUUID(), title:$('habitInput').value.trim()});
-  $('habitInput').value=''; save();
-};
-
 $('searchInput').oninput = e => { searchQuery = e.target.value.trim(); render(); };
 
 document.addEventListener('change', e => {
   const d = e.target.dataset;
   if(d.check){ const task=state.tasks.find(x=>x.id===d.check); if(task){ task.done=e.target.checked; save(); } }
   if(d.goal){ const g=state.goals.find(x=>x.id===d.goal); if(g){ g.done=e.target.checked; save(); } }
-  if(d.habit){ state.habitChecks[today()+'_'+d.habit]=e.target.checked; save(); }
 });
 
 document.addEventListener('click', e => {
   const d = e.target.dataset;
   if(d.del){ state.tasks=state.tasks.filter(x=>x.id!==d.del); save(); }
   if(d.gdel){ state.goals=state.goals.filter(x=>x.id!==d.gdel); save(); }
-  if(d.hdel){ state.habits=state.habits.filter(x=>x.id!==d.hdel); save(); }
   const dayEl = e.target.closest('[data-date]');
   if(dayEl){
     selectedDate = dayEl.dataset.date;
@@ -672,6 +675,21 @@ $('resetDateBtn').onclick = ()=>{
   $('settingsModal').classList.add('hidden'); updateLiveClock(); render();
 };
 $('langSelect').onchange = e => { lang=e.target.value; localStorage.setItem(LANG_KEY,lang); applyI18n(); render(); };
+
+function applyTabVisibility(){
+  const ids={focus:'tabFocus',goals:'tabGoals',habits:'tabHabits',notes:'tabNotes',stats:'tabStats',settings:'tabSettings'};
+  Object.entries(ids).forEach(([key,id])=>$(id).classList.toggle('hidden',!tabVisibility[key]));
+  const active=document.querySelector('.tab.active');
+  if(active && active.classList.contains('hidden')) $('tabToday').click();
+  const inputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats',settings:'showProfile'};
+  Object.entries(inputs).forEach(([key,id])=>$(id).checked=!!tabVisibility[key]);
+}
+const visibilityInputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats',settings:'showProfile'};
+Object.entries(visibilityInputs).forEach(([key,id])=>$(id).onchange=e=>{
+  tabVisibility[key]=e.target.checked;
+  localStorage.setItem(TAB_VISIBILITY_KEY,JSON.stringify(tabVisibility));
+  applyTabVisibility();
+});
 
 function cloudStatus(s){ $('cloudStatus').textContent=s; }
 function hasPlannerData(value){
@@ -768,6 +786,7 @@ if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.se
 
 applyTheme();
 applyI18n();
+applyTabVisibility();
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
 loadWeather();
