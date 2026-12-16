@@ -8,7 +8,7 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "desktop:dev": "npm run build && electron .",
-    "desktop:dist": "npm run build && electron-builder --win nsis"
+    "desktop:dist": "npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
@@ -49,5 +49,7 @@
       "shortcutName": "My Day"
     }
   },
-  "main": "electron/main.cjs"
+  "main": "electron/main.cjs",
+  "description": "My Day cross-platform daily planner",
+  "author": "My Day"
 }
