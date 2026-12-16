@@ -1,4 +1,8 @@
 name: Build My Day Android APK and Windows installer
+
+concurrency:
+  group: my-day-platform-builds
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
