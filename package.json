@@ -48,5 +48,6 @@
       "createStartMenuShortcut": true,
       "shortcutName": "My Day"
     }
-  }
+  },
+  "main": "electron/main.cjs"
 }
