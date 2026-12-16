@@ -305,6 +305,7 @@ textarea{min-height:180px;resize:vertical}
       </select>
     </div>
     <div class="modal-actions">
+      <button id="openTabSettings">Настройки вкладок</button>
       <button id="resetDateBtn">Сбросить</button>
       <button id="applyDateBtn" class="primary">Применить</button>
     </div>
@@ -662,6 +663,12 @@ $('gearBtn').onclick = ()=>{
   $('settingsModal').classList.remove('hidden');
 };
 $('settingsModal').onclick = e => { if(e.target===$('settingsModal')) $('settingsModal').classList.add('hidden'); };
+$('openTabSettings').onclick = ()=>{
+  $('settingsModal').classList.add('hidden');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='settings'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='settings'));
+  render();
+};
 $('applyDateBtn').onclick = ()=>{
   override={date:$('overrideDate').value, time:$('overrideTime').value||'00:00:00'};
   localStorage.setItem(OVERRIDE_KEY, JSON.stringify(override));
