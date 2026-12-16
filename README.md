@@ -39,7 +39,7 @@ The installer is written to `release/`. The GitHub Actions workflow uploads it a
 
 The app is configured to use the existing Supabase project. The table and row-level security policies are defined in `supabase/migrations/001_user_data.sql`. Only the public publishable key belongs in the client. Never put a service-role or secret key in this repository or in an app package.
 
-Cloud sync stores one JSON payload per user. It does not merge simultaneous edits. When both the device and cloud contain data, the app now avoids silently replacing either copy; choose whether to upload the device copy or explicitly load the cloud copy. Export a JSON backup before switching directions.
+Cloud sync stores one JSON payload per user. After signing in, changes are uploaded automatically (with a short delay) once the initial device/cloud choice is resolved. If both the device and cloud already contain data, the app avoids silently replacing either copy: choose **Sync** to upload the device copy or **Load from cloud** to replace the device copy. Export a JSON backup before switching directions. Email/password authentication is available; Google sign-in is not exposed until its OAuth redirects are verified for packaged Android and Windows builds.
 
 ## Notes
 
