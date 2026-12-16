@@ -381,7 +381,17 @@ function getNow() {
   }
   return new Date();
 }
-function today(){ return getNow().toISOString().slice(0,10); }
+function localDateISO(date){
+  const year = date.getFullYear();
+  const month = String(date.getMonth()+1).padStart(2,'0');
+  const day = String(date.getDate()).padStart(2,'0');
+  return `${year}-${month}-${day}`;
+}
+function dateFromISO(value){
+  const [year,month,day] = value.split('-').map(Number);
+  return new Date(year, month-1, day);
+}
+function today(){ return localDateISO(getNow()); }
 
 let state = { tasks:[], goals:[], habits:[], notes:'', habitChecks:{} };
 let month = new Date();
@@ -629,7 +639,7 @@ $('themeBtn').onclick = ()=>{ theme = theme==='dark'?'light':'dark'; applyTheme(
 
 $('gearBtn').onclick = ()=>{
   const now=getNow();
-  $('overrideDate').value=now.toISOString().slice(0,10);
+  $('overrideDate').value=localDateISO(now);
   $('overrideTime').value=now.toTimeString().slice(0,8);
   $('modalLangSelect').value=lang;
   $('settingsModal').classList.remove('hidden');
@@ -686,7 +696,7 @@ if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.se
   state.tasks.filter(t=>t.repeat && t.date < todayStr).forEach(t=>{
     const exists = state.tasks.some(x=>x.title===t.title && x.date===todayStr && x.repeat===t.repeat);
     if(!exists){
-      if(t.repeat==='daily' || (t.repeat==='weekly' && new Date(t.date).getDay()===new Date(todayStr).getDay())){
+      if(t.repeat==='daily' || (t.repeat==='weekly' && dateFromISO(t.date).getDay()===dateFromISO(todayStr).getDay())){
         state.tasks.push({...t, id:crypto.randomUUID(), date:todayStr, done:false});
       }
     }
