@@ -144,7 +144,6 @@ textarea{min-height:180px;resize:vertical}
     <button class="tab" data-tab="habits" id="tabHabits">Ближайшие</button>
     <button class="tab" data-tab="notes" id="tabNotes">Заметки</button>
     <button class="tab" data-tab="stats" id="tabStats">Статистика</button>
-    <button class="tab" data-tab="settings" id="tabSettings">Профиль</button>
   </nav>
 
   <section id="today" class="view active">
@@ -250,7 +249,9 @@ textarea{min-height:180px;resize:vertical}
 
   <section id="settings" class="view">
     <div class="panel">
-      <h2 id="settingsTitle">Данные и синхронизация</h2>
+      <h2 id="settingsTitle">Настройки</h2>
+      <p class="muted">Управление аккаунтом, облачной синхронизацией и данными приложения.</p>
+      <div class="row"><button id="openDateTimeSettings">Дата, время и оформление</button></div>
       <p class="muted" id="settingsDesc">Экспортируй резервную копию или восстанови данные из JSON-файла.</p>
       <div class="row">
         <button id="exportBtn" class="primary">Экспорт JSON</button>
@@ -267,7 +268,6 @@ textarea{min-height:180px;resize:vertical}
         <div class="tab-setting"><label for="showUpcoming">Ближайшие</label><input id="showUpcoming" type="checkbox" checked></div>
         <div class="tab-setting"><label for="showNotes">Заметки</label><input id="showNotes" type="checkbox" checked></div>
         <div class="tab-setting"><label for="showStats">Статистика</label><input id="showStats" type="checkbox" checked></div>
-        <div class="tab-setting"><label for="showProfile">Профиль</label><input id="showProfile" type="checkbox" checked></div>
       </div>
       <h3 style="margin-top:20px" id="langTitle">Язык интерфейса</h3>
       <select id="langSelect" style="margin-bottom:16px">
@@ -289,7 +289,6 @@ textarea{min-height:180px;resize:vertical}
         <button id="loginBtn" type="submit" class="primary">Войти</button>
         <button id="signupBtn" type="button">Зарегистрироваться</button>
       </form>
-      <button id="googleBtn" type="button" style="width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);margin-bottom:12px">Продолжить с Google</button>
       <div class="row">
         <button id="syncBtn">Синхронизировать</button>
         <button id="loadCloudBtn">Загрузить из облака</button>
@@ -348,7 +347,6 @@ textarea{min-height:180px;resize:vertical}
       </select>
     </div>
     <div class="modal-actions">
-      <button id="openTabSettings">Настройки вкладок</button>
       <button id="resetDateBtn">Сбросить</button>
       <button id="applyDateBtn" class="primary">Применить</button>
     </div>
@@ -356,7 +354,7 @@ textarea{min-height:180px;resize:vertical}
 </div>
 
 <script type="module">
-import {cloudConfigured, cloudSession, cloudSignInOrSignUp, cloudSignUp, cloudGoogleSignIn, cloudSignOut, cloudLoad, cloudSave} from './cloud.js';
+import {cloudConfigured, cloudSession, cloudSignInOrSignUp, cloudSignUp, cloudSignOut, cloudLoad, cloudSave} from './cloud.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'my-day-data-v2';
@@ -368,7 +366,7 @@ const WALLPAPER_KEY = 'my-day-wallpaper-v1';
 let skin = localStorage.getItem(SKIN_KEY) || 'classic';
 let wallpaper = localStorage.getItem(WALLPAPER_KEY) || '';
 const TAB_VISIBILITY_KEY = 'my-day-tab-visibility-v1';
-const defaultTabVisibility = {focus:false,goals:false,habits:false,notes:false,stats:false,settings:false};
+const defaultTabVisibility = {focus:false,goals:false,habits:false,notes:false,stats:false};
 let tabVisibility = {...defaultTabVisibility};
 try { tabVisibility = {...tabVisibility, ...JSON.parse(localStorage.getItem(TAB_VISIBILITY_KEY)||'{}')}; } catch {}
 
@@ -377,7 +375,7 @@ const i18n = {
     heroTitle:'Планируй. Действуй.', heroSub:'Твой день под контролем.',
     labelTotal:'Всего задач', labelDone:'Выполнено', labelProgress:'Прогресс',
     tabToday:'Сегодня', tabCalendar:'Календарь', tabFocus:'Фокус', tabGoals:'Цели', tabHabits:'Ближайшие',
-    tabNotes:'Заметки', tabStats:'Статистика', tabSettings:'Профиль',
+    tabNotes:'Заметки', tabStats:'Статистика', tabSettings:'Настройки',
     tasksTitle:'Задачи на сегодня', addTask:'Добавить', taskPlaceholder:'Добавить задачу...',
     noTasks:'На сегодня задач нет. Добавь первую.', noTime:'Без времени', searchPlaceholder:'Поиск задач...',
     calendarHint:'Нажмите на дату, чтобы открыть задачи этого дня.',
@@ -387,7 +385,7 @@ const i18n = {
     notesPlaceholder:'Идеи, мысли, важные записи...',
     statsTitle:'Статистика', sTasks:'Задач создано', sDone:'Завершено', sGoals:'Активных целей',
     statsHint:'Данные хранятся на устройстве. Создавай резервную копию регулярно.',
-    settingsTitle:'Данные и синхронизация', settingsDesc:'Экспортируй резервную копию или восстанови данные из JSON-файла.',
+    settingsTitle:'Настройки', settingsDesc:'Экспортируй резервную копию или восстанови данные из JSON-файла.',
     langTitle:'Язык интерфейса', accountTitle:'Аккаунт My Day',
     accountDesc:'Создай аккаунт по email или войди через Google, чтобы синхронизировать ежедневник.',
     login:'Войти', signup:'Зарегистрироваться', google:'Продолжить с Google',
@@ -402,7 +400,7 @@ const i18n = {
     heroTitle:'Plan. Act.', heroSub:'Your day under control.',
     labelTotal:'Total tasks', labelDone:'Completed', labelProgress:'Progress',
     tabToday:'Today', tabCalendar:'Calendar', tabFocus:'Focus', tabGoals:'Goals', tabHabits:'Upcoming',
-    tabNotes:'Notes', tabStats:'Stats', tabSettings:'Profile',
+    tabNotes:'Notes', tabStats:'Stats', tabSettings:'Settings',
     tasksTitle:'Tasks for today', addTask:'Add', taskPlaceholder:'Add a task...',
     noTasks:'No tasks for today. Add the first one.', noTime:'No time', searchPlaceholder:'Search tasks...',
     calendarHint:'Tap a date to open tasks for that day.',
@@ -412,7 +410,7 @@ const i18n = {
     notesPlaceholder:'Ideas, thoughts, important notes...',
     statsTitle:'Statistics', sTasks:'Tasks created', sDone:'Completed', sGoals:'Active goals',
     statsHint:'Data is stored on this device. Make regular backups.',
-    settingsTitle:'Data & Sync', settingsDesc:'Export a backup or restore from a JSON file.',
+    settingsTitle:'Settings', settingsDesc:'Export a backup or restore from a JSON file.',
     langTitle:'Interface language', accountTitle:'My Day Account',
     accountDesc:'Create an account with email or sign in with Google to sync your planner.',
     login:'Sign in', signup:'Sign up', google:'Continue with Google',
@@ -460,7 +458,30 @@ let searchQuery = '';
 
 try { state = {...state, ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch {}
 
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+let cloudSyncEnabled = false;
+let cloudSyncTimer = null;
+let cloudSyncRevision = 0;
+let cloudSyncInProgress = false;
+function scheduleCloudSync(){
+  if(!cloudUser || !cloudSyncEnabled) return;
+  cloudSyncRevision++;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer=setTimeout(async()=>{
+    if(cloudSyncInProgress) return;
+    cloudSyncInProgress=true;
+    const revision=cloudSyncRevision;
+    try{
+      await cloudSave(cloudUser,JSON.parse(JSON.stringify(state)));
+      cloudStatus('Синхронизация выполнена · '+new Date().toLocaleTimeString());
+    }catch(error){
+      cloudStatus('Не удалось синхронизировать: '+error.message);
+    }finally{
+      cloudSyncInProgress=false;
+      if(revision!==cloudSyncRevision) scheduleCloudSync();
+    }
+  },1200);
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); scheduleCloudSync(); render(); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
 
 function applyTheme(){
@@ -693,7 +714,7 @@ document.addEventListener('click', e => {
   }
 });
 
-$('notesArea').oninput = e => { state.notes=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); };
+$('notesArea').oninput = e => { state.notes=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); scheduleCloudSync(); };
 $('prevMonth').onclick = ()=>{ month.setMonth(month.getMonth()-1); renderCalendar(); };
 $('nextMonth').onclick = ()=>{ month.setMonth(month.getMonth()+1); renderCalendar(); };
 $('monthPicker').onchange = e=>{ month.setMonth(Number(e.target.value)); renderCalendar(); };
@@ -801,14 +822,14 @@ $('resetDateBtn').onclick = ()=>{
 $('langSelect').onchange = e => { lang=e.target.value; localStorage.setItem(LANG_KEY,lang); applyI18n(); render(); };
 
 function applyTabVisibility(){
-  const ids={focus:'tabFocus',goals:'tabGoals',habits:'tabHabits',notes:'tabNotes',stats:'tabStats',settings:'tabSettings'};
+  const ids={focus:'tabFocus',goals:'tabGoals',habits:'tabHabits',notes:'tabNotes',stats:'tabStats'};
   Object.entries(ids).forEach(([key,id])=>$(id).classList.toggle('hidden',!tabVisibility[key]));
   const active=document.querySelector('.tab.active');
   if(active && active.classList.contains('hidden')) $('tabToday').click();
-  const inputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats',settings:'showProfile'};
+  const inputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats'};
   Object.entries(inputs).forEach(([key,id])=>$(id).checked=!!tabVisibility[key]);
 }
-const visibilityInputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats',settings:'showProfile'};
+const visibilityInputs={focus:'showFocus',goals:'showGoals',habits:'showUpcoming',notes:'showNotes',stats:'showStats'};
 Object.entries(visibilityInputs).forEach(([key,id])=>$(id).onchange=e=>{
   tabVisibility[key]=e.target.checked;
   localStorage.setItem(TAB_VISIBILITY_KEY,JSON.stringify(tabVisibility));
@@ -836,30 +857,33 @@ async function finishAuth(session,message){
   const localHasData=hasPlannerData(state);
   const remoteHasData=hasPlannerData(remote);
   if(localHasData && remoteHasData){
-    cloudStatus('На устройстве и в облаке есть данные. Выбери загрузку из облака или синхронизацию устройства.');
+    cloudSyncEnabled=false;
+    cloudStatus('На устройстве и в облаке есть данные. Выбери направление синхронизации: отправить данные устройства или загрузить данные из облака.');
   }else if(remoteHasData){
     useRemoteState(remote);
-    cloudStatus('Облачные данные загружены.');
+    cloudSyncEnabled=true;
+    cloudStatus('Облачные данные загружены. Автосинхронизация включена.');
   }else if(localHasData){
     await cloudSave(session,state);
-    cloudStatus('Облачная копия создана.');
+    cloudSyncEnabled=true;
+    cloudStatus('Облачная копия создана. Автосинхронизация включена.');
   }else{
-    cloudStatus('Аккаунт подключён. Добавь данные и нажми «Синхронизировать».');
+    cloudSyncEnabled=true;
+    cloudStatus('Аккаунт подключён. Автосинхронизация включена.');
   }
 }
 function authReady(){ if(!cloudConfigured()){ cloudStatus('Supabase not configured'); return false; } return true; }
 $('authForm').onsubmit = async e => {
   e.preventDefault(); if(!authReady()) return;
-  try{ const s=await cloudSignInOrSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Check email'); }
+  try{ const s=await cloudSignInOrSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Проверь почту для подтверждения аккаунта.'); }
   catch(err){ cloudStatus(err.message); }
 };
 $('signupBtn').onclick = async ()=>{
   if(!authReady()) return;
-  try{ const s=await cloudSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Check email'); }
+  try{ const s=await cloudSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Проверь почту и подтверди регистрацию.'); }
   catch(err){ cloudStatus(err.message); }
 };
-$('googleBtn').onclick = async ()=>{ if(!authReady()) return; try{ await cloudGoogleSignIn(); }catch(err){ cloudStatus(err.message); } };
-$('syncBtn').onclick = async ()=>{ if(!cloudUser) return; try{ await cloudSave(cloudUser,state); cloudStatus('Данные устройства отправлены в облако.'); }catch(e){ cloudStatus(e.message); } };
+$('syncBtn').onclick = async ()=>{ if(!cloudUser) { cloudStatus('Сначала войдите в аккаунт.'); return; } try{ await cloudSave(cloudUser,state); cloudSyncEnabled=true; cloudStatus('Данные устройства отправлены в облако. Автосинхронизация включена.'); }catch(e){ cloudStatus(e.message); } };
 $('loadCloudBtn').onclick = async ()=>{
   if(!cloudUser) return;
   if(!confirm('Заменить текущие данные устройства данными из облака? Перед продолжением рекомендуется экспортировать резервную копию.')) return;
@@ -867,10 +891,11 @@ $('loadCloudBtn').onclick = async ()=>{
     const remote=await cloudLoad(cloudUser);
     if(!hasPlannerData(remote)){ cloudStatus('В облаке пока нет данных.'); return; }
     useRemoteState(remote);
-    cloudStatus('Данные загружены из облака.');
+    cloudSyncEnabled=true;
+    cloudStatus('Данные загружены из облака. Автосинхронизация включена.');
   }catch(e){ cloudStatus(e.message); }
 };
-$('logoutBtn').onclick = async ()=>{ try{ await cloudSignOut(); cloudUser=null; cloudStatus('Signed out'); }catch(e){ cloudStatus(e.message); } };
+$('logoutBtn').onclick = async ()=>{ try{ await cloudSignOut(); cloudUser=null; cloudSyncEnabled=false; cloudStatus('Вы вышли из аккаунта.'); }catch(e){ cloudStatus(e.message); } };
 
 if(cloudConfigured()){
   cloudSession().then(async s=>{
@@ -880,15 +905,19 @@ if(cloudConfigured()){
       const localHasData=hasPlannerData(state);
       const remoteHasData=hasPlannerData(remote);
       if(localHasData && remoteHasData){
-        cloudStatus('На устройстве и в облаке есть данные. Проверь их перед синхронизацией.');
+        cloudSyncEnabled=false;
+        cloudStatus('На устройстве и в облаке есть данные. Выбери направление синхронизации.');
       }else if(remoteHasData){
         useRemoteState(remote);
-        cloudStatus('Облачные данные загружены.');
+        cloudSyncEnabled=true;
+        cloudStatus('Облачные данные загружены. Автосинхронизация включена.');
       }else if(localHasData){
         await cloudSave(s,state);
-        cloudStatus('Локальные данные сохранены в облаке.');
+        cloudSyncEnabled=true;
+        cloudStatus('Локальные данные сохранены в облаке. Автосинхронизация включена.');
       }else{
-        cloudStatus('Аккаунт подключён. Добавь данные и нажми «Синхронизировать».');
+        cloudSyncEnabled=true;
+        cloudStatus('Аккаунт подключён. Автосинхронизация включена.');
       }
     }
   }).catch(e=>cloudStatus(e.message));
