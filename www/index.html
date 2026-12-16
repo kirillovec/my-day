@@ -301,6 +301,7 @@ textarea{min-height:180px;resize:vertical}
   <div class="footer" id="footerText">MY DAY · Ваш день, ваши приоритеты</div>
 </main>
 
+<div id="authNoticeModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authNoticeTitle"><div class="modal"><h2 id="authNoticeTitle">Регистрация</h2><p class="muted" id="authNoticeText"></p><div class="row"><button id="authNoticeClose" class="primary" type="button">Понятно</button></div></div></div>
 <div id="settingsModal" class="modal-overlay hidden">
   <div class="modal">
     <h2 id="modalTitle">Настройки</h2>
@@ -627,7 +628,7 @@ function renderCalendar(){
     const d=String(i).padStart(2,'0');
     const iso=`${y}-${String(m+1).padStart(2,'0')}-${d}`;
     const n=state.tasks.filter(t=>t.date===iso).length;
-    html += `<div class="day ${iso===today()?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}">${i}<small>${n||''}</small></div>`;
+    html += `<div class="day ${iso<today()?'past':''} ${iso===today()?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}">${i}<small>${n||''}</small></div>`;
   }
   $('calendarGrid').innerHTML = html;
 }
@@ -872,16 +873,29 @@ async function finishAuth(session,message){
     cloudStatus('Аккаунт подключён. Автосинхронизация включена.');
   }
 }
-function authReady(){ if(!cloudConfigured()){ cloudStatus('Supabase not configured'); return false; } return true; }
+function showAuthNotice(title,message){
+  $('authNoticeTitle').textContent=title;
+  $('authNoticeText').textContent=message;
+  $('authNoticeModal').classList.remove('hidden');
+}
+$('authNoticeClose').onclick=()=>$('authNoticeModal').classList.add('hidden');
+$('authNoticeModal').addEventListener('click',e=>{if(e.target===$('authNoticeModal')) $('authNoticeModal').classList.add('hidden');});
+function authReady(){ if(!cloudConfigured()){ cloudStatus('Облачный сервис не настроен.'); showAuthNotice('Сервис недоступен','Облачная регистрация сейчас недоступна.'); return false; } return true; }
 $('authForm').onsubmit = async e => {
   e.preventDefault(); if(!authReady()) return;
-  try{ const s=await cloudSignInOrSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Проверь почту для подтверждения аккаунта.'); }
-  catch(err){ cloudStatus(err.message); }
+  try{ const s=await cloudSignInOrSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Проверьте почту для подтверждения аккаунта.'); }
+  catch(err){ cloudStatus(err.message); showAuthNotice('Не удалось войти',err.message||'Проверьте email и пароль.'); }
 };
 $('signupBtn').onclick = async ()=>{
   if(!authReady()) return;
-  try{ const s=await cloudSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Проверь почту и подтверди регистрацию.'); }
-  catch(err){ cloudStatus(err.message); }
+  const email=$('authEmail').value.trim(), password=$('authPassword').value;
+  if(!email || !$('authEmail').checkValidity()){showAuthNotice('Проверьте email','Введите корректный адрес электронной почты.');return;}
+  if(password.length<6){showAuthNotice('Слишком короткий пароль','Пароль должен содержать не менее 6 символов.');return;}
+  try{
+    const session=await cloudSignUp(email,password);
+    await finishAuth(session,'Проверьте почту и подтвердите регистрацию.');
+    showAuthNotice('Проверьте почту','Если регистрация прошла успешно, письмо для подтверждения отправлено на '+email+'. После подтверждения войдите в аккаунт.');
+  }catch(err){cloudStatus(err.message);showAuthNotice('Не удалось зарегистрироваться',err.message||'Проверьте данные и попробуйте ещё раз.');}
 };
 $('syncBtn').onclick = async ()=>{ if(!cloudUser) { cloudStatus('Сначала войдите в аккаунт.'); return; } try{ await cloudSave(cloudUser,state); cloudSyncEnabled=true; cloudStatus('Данные устройства отправлены в облако. Автосинхронизация включена.'); }catch(e){ cloudStatus(e.message); } };
 $('loadCloudBtn').onclick = async ()=>{
