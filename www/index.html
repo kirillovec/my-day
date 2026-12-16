@@ -263,6 +263,7 @@ textarea{min-height:180px;resize:vertical}
       <button id="googleBtn" type="button" style="width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);margin-bottom:12px">Продолжить с Google</button>
       <div class="row">
         <button id="syncBtn">Синхронизировать</button>
+        <button id="loadCloudBtn">Загрузить из облака</button>
         <button id="logoutBtn">Выйти</button>
         <button id="resetBtn">Сбросить данные</button>
       </div>
@@ -332,7 +333,7 @@ const i18n = {
     langTitle:'Язык интерфейса', accountTitle:'Аккаунт My Day',
     accountDesc:'Создай аккаунт по email или войди через Google, чтобы синхронизировать ежедневник.',
     login:'Войти', signup:'Зарегистрироваться', google:'Продолжить с Google',
-    sync:'Синхронизировать', logout:'Выйти', reset:'Сбросить данные',
+    sync:'Синхронизировать', loadCloud:'Загрузить из облака', logout:'Выйти', reset:'Сбросить данные',
     footer:'MY DAY · Ваш день, ваши приоритеты',
     modalTitle:'Настройки', modalDesc:'Измените текущую дату и время для приложения.',
     labelDate:'Дата', labelTime:'Время', labelLang:'Язык', apply:'Применить', resetDate:'Сбросить',
@@ -357,7 +358,7 @@ const i18n = {
     langTitle:'Interface language', accountTitle:'My Day Account',
     accountDesc:'Create an account with email or sign in with Google to sync your planner.',
     login:'Sign in', signup:'Sign up', google:'Continue with Google',
-    sync:'Sync', logout:'Sign out', reset:'Reset data',
+    sync:'Sync', loadCloud:'Load from cloud', logout:'Sign out', reset:'Reset data',
     footer:'MY DAY · Your day, your priorities',
     modalTitle:'Settings', modalDesc:'Change the current date and time for the app.',
     labelDate:'Date', labelTime:'Time', labelLang:'Language', apply:'Apply', resetDate:'Reset',
@@ -423,7 +424,7 @@ function applyI18n(){
     statsTitle:t.statsTitle, sTasksLabel:t.sTasks, sDoneLabel:t.sDone, sGoalsLabel:t.sGoals, statsHint:t.statsHint,
     settingsTitle:t.settingsTitle, settingsDesc:t.settingsDesc, langTitle:t.langTitle, accountTitle:t.accountTitle,
     accountDesc:t.accountDesc, loginBtn:t.login, signupBtn:t.signup, googleBtn:t.google, syncBtn:t.sync,
-    logoutBtn:t.logout, resetBtn:t.reset, footerText:t.footer, modalTitle:t.modalTitle, modalDesc:t.modalDesc,
+    logoutBtn:t.logout, loadCloudBtn:t.loadCloud, resetBtn:t.reset, footerText:t.footer, modalTitle:t.modalTitle, modalDesc:t.modalDesc,
     labelDate:t.labelDate, labelTime:t.labelTime, labelLangModal:t.labelLang, applyDateBtn:t.apply, resetDateBtn:t.resetDate,
     focusTitle:t.focusTitle, pomoHint:t.pomoHint
   };
@@ -627,10 +628,23 @@ $('exportBtn').onclick = ()=>{
 $('importBtn').onclick = ()=>$('importFile').click();
 $('importFile').onchange = async e => {
   try{
-    const x=JSON.parse(await e.target.files[0].text());
-    if(!Array.isArray(x.tasks)) throw Error();
-    state=x; save();
-  }catch{ alert('Import failed'); }
+    const file=e.target.files?.[0];
+    if(!file) return;
+    const x=JSON.parse(await file.text());
+    const validList=(value,fields)=>Array.isArray(value) && value.every(item=>item && typeof item==='object' && !Array.isArray(item) && fields.every(k=>k in item));
+    if(!x || typeof x!=='object' || Array.isArray(x) ||
+       !validList(x.tasks,['id','title','date','done']) ||
+       !validList(x.goals,['id','title','done']) ||
+       !validList(x.habits,['id','title']) ||
+       typeof x.notes!=='string' ||
+       (x.habitChecks!==undefined && (!x.habitChecks || typeof x.habitChecks!=='object' || Array.isArray(x.habitChecks)))) {
+      throw new Error('Invalid backup format');
+    }
+    state={tasks:x.tasks,goals:x.goals,habits:x.habits,notes:x.notes,habitChecks:x.habitChecks||{}};
+    save();
+    alert('Backup imported');
+  }catch(err){ alert('Import failed: invalid or damaged backup file'); }
+  finally{ e.target.value=''; }
 };
 $('resetBtn').onclick = ()=>{ if(confirm('Reset all data?')){ state={tasks:[],goals:[],habits:[],notes:'',habitChecks:{}}; save(); } };
 
@@ -660,13 +674,32 @@ $('resetDateBtn').onclick = ()=>{
 $('langSelect').onchange = e => { lang=e.target.value; localStorage.setItem(LANG_KEY,lang); applyI18n(); render(); };
 
 function cloudStatus(s){ $('cloudStatus').textContent=s; }
+function hasPlannerData(value){
+  return Boolean(value && (
+    (Array.isArray(value.tasks) && value.tasks.length) ||
+    (Array.isArray(value.goals) && value.goals.length) ||
+    (Array.isArray(value.habits) && value.habits.length) ||
+    (typeof value.notes==='string' && value.notes.trim())
+  ));
+}
+function useRemoteState(remote){
+  state={tasks:[],goals:[],habits:[],notes:'',habitChecks:{},...remote};
+  localStorage.setItem(KEY,JSON.stringify(state));
+  render();
+}
 async function finishAuth(session,message){
   if(!session){ cloudStatus(message); return; }
   cloudUser=session;
   const remote=await cloudLoad(session);
-  if(remote){ state=remote; localStorage.setItem(KEY,JSON.stringify(state)); render(); }
-  else await cloudSave(session,state);
-  cloudStatus('OK');
+  if(remote && hasPlannerData(state) && hasPlannerData(remote)){
+    cloudStatus('На устройстве и в облаке есть данные. Выбери загрузку из облака или синхронизацию устройства.');
+  }else if(remote){
+    useRemoteState(remote);
+    cloudStatus('Облачные данные загружены.');
+  }else{
+    await cloudSave(session,state);
+    cloudStatus('Облачная копия создана.');
+  }
 }
 function authReady(){ if(!cloudConfigured()){ cloudStatus('Supabase not configured'); return false; } return true; }
 $('authForm').onsubmit = async e => {
@@ -680,12 +713,33 @@ $('signupBtn').onclick = async ()=>{
   catch(err){ cloudStatus(err.message); }
 };
 $('googleBtn').onclick = async ()=>{ if(!authReady()) return; try{ await cloudGoogleSignIn(); }catch(err){ cloudStatus(err.message); } };
-$('syncBtn').onclick = async ()=>{ if(!cloudUser) return; try{ await cloudSave(cloudUser,state); cloudStatus('Synced'); }catch(e){ cloudStatus(e.message); } };
+$('syncBtn').onclick = async ()=>{ if(!cloudUser) return; try{ await cloudSave(cloudUser,state); cloudStatus('Данные устройства отправлены в облако.'); }catch(e){ cloudStatus(e.message); } };
+$('loadCloudBtn').onclick = async ()=>{
+  if(!cloudUser) return;
+  if(!confirm('Заменить текущие данные устройства данными из облака? Перед продолжением рекомендуется экспортировать резервную копию.')) return;
+  try{
+    const remote=await cloudLoad(cloudUser);
+    if(!remote){ cloudStatus('В облаке пока нет данных.'); return; }
+    useRemoteState(remote);
+    cloudStatus('Данные загружены из облака.');
+  }catch(e){ cloudStatus(e.message); }
+};
 $('logoutBtn').onclick = async ()=>{ try{ await cloudSignOut(); cloudUser=null; cloudStatus('Signed out'); }catch(e){ cloudStatus(e.message); } };
 
 if(cloudConfigured()){
   cloudSession().then(async s=>{
-    if(s){ cloudUser=s; const remote=await cloudLoad(s); if(remote){ state=remote; localStorage.setItem(KEY,JSON.stringify(state)); render(); } cloudStatus('Connected'); }
+    if(s){
+      cloudUser=s;
+      const remote=await cloudLoad(s);
+      if(remote && hasPlannerData(state) && hasPlannerData(remote)){
+        cloudStatus('На устройстве и в облаке есть данные. Проверь их перед синхронизацией.');
+      }else if(remote){
+        useRemoteState(remote);
+        cloudStatus('Облачные данные загружены.');
+      }else{
+        cloudStatus('Аккаунт подключён. Нажми «Синхронизировать», чтобы сохранить данные в облаке.');
+      }
+    }
   }).catch(e=>cloudStatus(e.message));
 }
 
