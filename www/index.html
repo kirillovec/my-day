@@ -16,6 +16,21 @@
   --navy:#0f172a;--blue:#3b82f6;--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2937;
   --header:#0f172a;--stat-bg:#1e293b;--stat-text:#94a3b8;
 }
+[data-skin="ocean"]{--navy:#075985;--blue:#0284c7;--header:#075985;--stat-bg:#0c4a6e;--bg:#eaf6fb}
+[data-skin="forest"]{--navy:#14532d;--blue:#16a34a;--header:#14532d;--stat-bg:#166534;--bg:#eef7ef}
+[data-skin="sunset"]{--navy:#7c2d12;--blue:#ea580c;--header:#7c2d12;--stat-bg:#9a3412;--bg:#fff4ec}
+[data-skin="lavender"]{--navy:#4c1d95;--blue:#8b5cf6;--header:#4c1d95;--stat-bg:#5b21b6;--bg:#f5f0ff}
+[data-skin="photo"] body{background-color:#e9edf2}
+[data-skin="photo"] header{background:rgba(23,43,69,.88);backdrop-filter:blur(12px)}
+[data-skin="photo"] .panel{background:rgba(255,255,255,.91);backdrop-filter:blur(12px)}
+[data-skin="photo"][data-theme="dark"] .panel{background:rgba(17,24,39,.91)}
+.appearance-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.appearance-choice{display:flex;align-items:center;gap:9px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:10px}
+.appearance-choice[aria-pressed="true"]{outline:2px solid var(--blue);border-color:var(--blue)}
+.skin-swatch{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid #0002}
+.photo-preview{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px;display:none}
+@media(max-width:420px){.appearance-options{grid-template-columns:1fr}}
+
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s}
 header{background:var(--header);color:white;padding:18px max(16px,calc((100vw - 1060px)/2)) 22px}
@@ -300,6 +315,26 @@ textarea{min-height:180px;resize:vertical}
       <input type="time" id="overrideTime" step="1">
     </div>
     <div class="field">
+      <label>Вид приложения</label>
+      <div class="appearance-options" id="appearanceOptions">
+        <button type="button" class="appearance-choice" data-skin="classic" aria-pressed="true"><span class="skin-swatch" style="background:linear-gradient(135deg,#172b45 50%,#f3f5f8 50%)"></span>Классический</button>
+        <button type="button" class="appearance-choice" data-skin="ocean" aria-pressed="false"><span class="skin-swatch" style="background:linear-gradient(135deg,#075985 50%,#eaf6fb 50%)"></span>Океан</button>
+        <button type="button" class="appearance-choice" data-skin="forest" aria-pressed="false"><span class="skin-swatch" style="background:linear-gradient(135deg,#14532d 50%,#eef7ef 50%)"></span>Лес</button>
+        <button type="button" class="appearance-choice" data-skin="sunset" aria-pressed="false"><span class="skin-swatch" style="background:linear-gradient(135deg,#7c2d12 50%,#fff4ec 50%)"></span>Закат</button>
+        <button type="button" class="appearance-choice" data-skin="lavender" aria-pressed="false"><span class="skin-swatch" style="background:linear-gradient(135deg,#4c1d95 50%,#f5f0ff 50%)"></span>Лаванда</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="wallpaperInput">Своё фото для оформления</label>
+      <input type="file" id="wallpaperInput" accept="image/*">
+      <img id="wallpaperPreview" class="photo-preview" alt="Предпросмотр фонового фото">
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="useWallpaperBtn">Использовать фото</button>
+        <button type="button" id="removeWallpaperBtn">Убрать фото</button>
+      </div>
+      <small class="muted">Фото хранится только на этом устройстве. Рекомендуется изображение до 10 МБ.</small>
+    </div>
+    <div class="field">
       <label id="labelLangModal">Язык</label>
       <select id="modalLangSelect">
         <option value="ru">Русский</option>
@@ -328,6 +363,10 @@ const KEY = 'my-day-data-v2';
 const LANG_KEY = 'my-day-lang';
 const OVERRIDE_KEY = 'my-day-override';
 const THEME_KEY = 'my-day-theme';
+const SKIN_KEY = 'my-day-skin-v1';
+const WALLPAPER_KEY = 'my-day-wallpaper-v1';
+let skin = localStorage.getItem(SKIN_KEY) || 'classic';
+let wallpaper = localStorage.getItem(WALLPAPER_KEY) || '';
 const TAB_VISIBILITY_KEY = 'my-day-tab-visibility-v1';
 const defaultTabVisibility = {focus:false,goals:false,habits:false,notes:false,stats:false,settings:false};
 let tabVisibility = {...defaultTabVisibility};
@@ -428,6 +467,23 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme', theme);
   $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
   localStorage.setItem(THEME_KEY, theme);
+}
+function applyAppearance(){
+  document.documentElement.setAttribute('data-skin', skin);
+  document.body.style.backgroundImage = skin==='photo' && wallpaper
+    ? `linear-gradient(rgba(243,245,248,.78),rgba(243,245,248,.78)),url("${wallpaper}")`
+    : '';
+  document.body.style.backgroundSize = skin==='photo' ? 'cover' : '';
+  document.body.style.backgroundPosition = skin==='photo' ? 'center' : '';
+  document.body.style.backgroundAttachment = skin==='photo' ? 'fixed' : '';
+  document.querySelectorAll('.appearance-choice').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.skin===skin)));
+  $('wallpaperPreview').src = wallpaper || '';
+  $('wallpaperPreview').style.display = wallpaper ? 'block' : 'none';
+  localStorage.setItem(SKIN_KEY,skin);
+}
+function setSkin(value){
+  skin=value;
+  applyAppearance();
 }
 
 function applyI18n(){
@@ -673,6 +729,48 @@ $('resetBtn').onclick = ()=>{ if(confirm('Reset all data?')){ state={tasks:[],go
 
 $('notifyBtn').onclick = async ()=>{ if('Notification' in window) await Notification.requestPermission(); };
 $('themeBtn').onclick = ()=>{ theme = theme==='dark'?'light':'dark'; applyTheme(); };
+$('appearanceOptions').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-skin]');
+  if(btn) setSkin(btn.dataset.skin);
+});
+$('wallpaperInput').onchange = e=>{
+  const file=e.target.files?.[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ alert('Выберите файл изображения.'); e.target.value=''; return; }
+  if(file.size>10*1024*1024){ alert('Размер фото не должен превышать 10 МБ.'); e.target.value=''; return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1,1600/Math.max(img.width,img.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      try{
+        wallpaper=canvas.toDataURL('image/jpeg',.78);
+        localStorage.setItem(WALLPAPER_KEY,wallpaper);
+        $('wallpaperPreview').src=wallpaper;
+        $('wallpaperPreview').style.display='block';
+      }catch(err){ alert('Не удалось сохранить фото. Попробуйте изображение меньшего размера.'); }
+    };
+    img.onerror=()=>alert('Не удалось открыть это изображение.');
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+$('useWallpaperBtn').onclick=()=>{
+  if(!wallpaper){ alert('Сначала выберите фото.'); return; }
+  setSkin('photo');
+};
+$('removeWallpaperBtn').onclick=()=>{
+  wallpaper='';
+  localStorage.removeItem(WALLPAPER_KEY);
+  $('wallpaperInput').value='';
+  $('wallpaperPreview').removeAttribute('src');
+  $('wallpaperPreview').style.display='none';
+  if(skin==='photo') setSkin('classic');
+};
 
 $('gearBtn').onclick = ()=>{
   const now=getNow();
@@ -811,6 +909,7 @@ if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.se
 })();
 
 applyTheme();
+applyAppearance();
 applyI18n();
 applyTabVisibility();
 updateLiveClock();
