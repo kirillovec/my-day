@@ -54,16 +54,6 @@ export async function cloudSignUp(email, password) {
   return data.session;
 }
 
-export async function cloudGoogleSignIn() {
-  const { error } = await (await getClient()).auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.href.split("#")[0]
-    }
-  });
-  if (error) throw error;
-}
-
 export async function cloudSignOut() {
   const { error } = await (await getClient()).auth.signOut();
   if (error) throw error;
