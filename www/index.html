@@ -8,71 +8,81 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>My Day</title>
 <style>
-:root{--navy:#172b45;--blue:#2878c7;--bg:#f3f5f8;--card:#fff;--ink:#172334;--muted:#718096;--line:#e4e9ef}
+:root{
+  --navy:#172b45;--blue:#2878c7;--bg:#f3f5f8;--card:#fff;--ink:#172334;--muted:#718096;--line:#e4e9ef;
+  --header:#172b45;--stat-bg:#263d59;--stat-text:#c8d3df;
+}
+[data-theme="dark"]{
+  --navy:#0f172a;--blue:#3b82f6;--bg:#0b1220;--card:#111827;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2937;
+  --header:#0f172a;--stat-bg:#1e293b;--stat-text:#94a3b8;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--navy);color:white;padding:18px max(16px,calc((100vw - 1060px)/2)) 22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s}
+header{background:var(--header);color:white;padding:18px max(16px,calc((100vw - 1060px)/2)) 22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:20px;font-weight:800;letter-spacing:2px}
 .header-actions{display:flex;gap:8px;align-items:center}
-.icon-btn{background:#263d59;border:0;color:white;width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.icon-btn:hover{background:#2f4a6b}
-.datetime-line{font-size:13px;color:#c8d3df;margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
+.icon-btn{background:var(--stat-bg);border:0;color:white;width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon-btn:hover{filter:brightness(1.15)}
+.datetime-line{font-size:13px;color:var(--stat-text);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .datetime-line strong{color:#fff;font-weight:600}
+.weather{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px;font-size:13px}
 h1{font-size:26px;margin:8px 0 4px}
-.sub{color:#c8d3df;font-size:14px}
+.sub{color:var(--stat-text);font-size:14px}
 .stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.stat{background:#263d59;border-radius:12px;padding:11px 15px;min-width:100px}
+.stat{background:var(--stat-bg);border-radius:12px;padding:11px 15px;min-width:100px}
 .stat b{display:block;font-size:22px}
-.stat span{font-size:12px;color:#c8d3df}
+.stat span{font-size:12px;color:var(--stat-text)}
 main{max-width:1060px;margin:auto;padding:16px}
 .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:14px}
 .tab,button{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}
-.tab{background:#e8edf3;color:#405066;white-space:nowrap}
+.tab{background:var(--line);color:var(--ink);white-space:nowrap}
 .tab.active,button.primary{background:var(--navy);color:white}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #172b4508}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #00000008}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 h2{font-size:18px;margin:0}
 h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:13px}
-.form{display:grid;grid-template-columns:1fr 140px auto;gap:8px;margin:12px 0}
-input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d9e1ea;border-radius:9px;background:white;color:var(--ink);font:inherit}
+.form{display:grid;grid-template-columns:1fr 110px 90px auto;gap:8px;margin:12px 0}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
 textarea{min-height:180px;resize:vertical}
+.search-box{margin-bottom:12px}
 .task,.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .task:last-child,.item:last-child{border:0}
 .task input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
 .task-main{flex:1;min-width:0}
-.done{text-decoration:line-through;color:#91a0b2}
+.done{text-decoration:line-through;color:var(--muted)}
 .meta{font-size:12px;color:var(--muted)}
-.delete{background:transparent;color:#8996a6;padding:6px}
+.delete{background:transparent;color:var(--muted);padding:6px}
 .hidden{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.day{padding:10px 2px;text-align:center;border-radius:8px;background:#f4f6f9;min-height:56px;cursor:pointer;transition:0.15s}
-.day:hover{background:#e4ebf4}
+.day{padding:10px 2px;text-align:center;border-radius:8px;background:var(--bg);min-height:56px;cursor:pointer;transition:.15s}
+.day:hover{filter:brightness(.95)}
 .day.today{background:var(--navy);color:white}
 .day.selected{outline:2px solid var(--blue);outline-offset:1px}
 .day small{display:block;font-size:10px;opacity:.75}
-.pill{font-size:11px;color:#23649d;background:#e8f2fb;border-radius:20px;padding:4px 8px}
-.goal,.habit{padding:13px 0;border-bottom:1px solid var(--line)}
+.pill{font-size:11px;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);border-radius:20px;padding:4px 8px}
 .empty{padding:24px;text-align:center;color:var(--muted)}
 .view{display:none}.view.active{display:block}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
-.footer{text-align:center;color:#8b98a8;font-size:11px;padding:20px}
-
-/* Modal */
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.pomodoro{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pomodoro .time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;min-width:80px}
+.pomodoro .controls{display:flex;gap:6px}
+.badge-repeat{font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:8px;margin-left:6px}
+[data-theme="dark"] .badge-repeat{background:#0c4a6e;color:#7dd3fc}
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
-.modal{background:white;border-radius:16px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal{background:var(--card);color:var(--ink);border-radius:16px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal h2{margin:0 0 6px;font-size:18px}
 .modal .muted{margin-bottom:16px}
 .modal-actions{display:flex;gap:8px;margin-top:18px}
 .modal-actions button{flex:1}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-
 @media(max-width:600px){
   header{padding:16px}
-  .form{grid-template-columns:1fr 110px}
+  .form{grid-template-columns:1fr 1fr}
   .form button{grid-column:1/-1}
   .panel{padding:15px}
   .day{font-size:12px;padding:8px 0}
@@ -86,6 +96,7 @@ textarea{min-height:180px;resize:vertical}
   <div class="top">
     <div class="brand">MY DAY</div>
     <div class="header-actions">
+      <button id="themeBtn" class="icon-btn" title="Theme">🌙</button>
       <button id="notifyBtn" class="icon-btn" title="Notifications">🔔</button>
       <button id="gearBtn" class="icon-btn" title="Settings">⚙️</button>
     </div>
@@ -93,6 +104,7 @@ textarea{min-height:180px;resize:vertical}
   <div class="datetime-line">
     <span id="liveDate">—</span>
     <span id="liveTime">—</span>
+    <span id="weatherBox" class="weather hidden">—</span>
   </div>
   <h1 id="heroTitle">Планируй. Действуй.</h1>
   <div class="sub" id="heroSub">Твой день под контролем.</div>
@@ -107,6 +119,7 @@ textarea{min-height:180px;resize:vertical}
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today" id="tabToday">Сегодня</button>
     <button class="tab" data-tab="calendar" id="tabCalendar">Календарь</button>
+    <button class="tab" data-tab="focus" id="tabFocus">Фокус</button>
     <button class="tab" data-tab="goals" id="tabGoals">Цели</button>
     <button class="tab" data-tab="habits" id="tabHabits">Привычки</button>
     <button class="tab" data-tab="notes" id="tabNotes">Заметки</button>
@@ -120,9 +133,17 @@ textarea{min-height:180px;resize:vertical}
         <h2 id="tasksTitle">Задачи на сегодня</h2>
         <span class="pill" id="taskCount">0</span>
       </div>
+      <div class="search-box">
+        <input id="searchInput" placeholder="Поиск задач...">
+      </div>
       <div class="form" id="taskForm">
         <input id="taskInput" placeholder="Добавить задачу..." required maxlength="120">
         <input id="taskTime" type="time">
+        <select id="taskRepeat">
+          <option value="">Один раз</option>
+          <option value="daily">Каждый день</option>
+          <option value="weekly">Каждую неделю</option>
+        </select>
         <button class="primary" id="addTaskBtn">Добавить</button>
       </div>
       <div id="taskList"></div>
@@ -141,10 +162,32 @@ textarea{min-height:180px;resize:vertical}
     </div>
   </section>
 
+  <section id="focus" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="focusTitle">Pomodoro</h2>
+      </div>
+      <div class="pomodoro">
+        <div class="time" id="pomoTime">25:00</div>
+        <div class="controls">
+          <button id="pomoStart" class="primary">Старт</button>
+          <button id="pomoPause">Пауза</button>
+          <button id="pomoReset">Сброс</button>
+        </div>
+      </div>
+      <p class="muted" id="pomoHint" style="margin-top:12px">25 мин работы · 5 мин отдыха</p>
+      <div class="row" style="margin-top:12px">
+        <button id="pomoWork">Работа 25</button>
+        <button id="pomoShort">Отдых 5</button>
+        <button id="pomoLong">Отдых 15</button>
+      </div>
+    </div>
+  </section>
+
   <section id="goals" class="view">
     <div class="panel">
       <h2 id="goalsTitle">Мои цели</h2>
-      <form class="form" id="goalForm">
+      <form class="form" id="goalForm" style="grid-template-columns:1fr 140px auto">
         <input id="goalInput" placeholder="Новая цель..." required maxlength="120">
         <input id="goalDate" type="date">
         <button class="primary" id="addGoalBtn">Добавить</button>
@@ -156,9 +199,8 @@ textarea{min-height:180px;resize:vertical}
   <section id="habits" class="view">
     <div class="panel">
       <h2 id="habitsTitle">Полезные привычки</h2>
-      <form class="form" id="habitForm">
+      <form class="form" id="habitForm" style="grid-template-columns:1fr auto">
         <input id="habitInput" placeholder="Новая привычка..." required maxlength="80">
-        <span></span>
         <button class="primary" id="addHabitBtn">Добавить</button>
       </form>
       <div id="habitList"></div>
@@ -179,9 +221,9 @@ textarea{min-height:180px;resize:vertical}
     <div class="panel">
       <h2 id="statsTitle">Статистика</h2>
       <div class="stats" style="color:var(--ink)">
-        <div class="stat" style="background:#edf3f8"><b id="sTasks">0</b><span style="color:#718096" id="sTasksLabel">Задач создано</span></div>
-        <div class="stat" style="background:#edf3f8"><b id="sDone">0</b><span style="color:#718096" id="sDoneLabel">Завершено</span></div>
-        <div class="stat" style="background:#edf3f8"><b id="sGoals">0</b><span style="color:#718096" id="sGoalsLabel">Активных целей</span></div>
+        <div class="stat" style="background:var(--bg)"><b id="sTasks">0</b><span style="color:var(--muted)" id="sTasksLabel">Задач создано</span></div>
+        <div class="stat" style="background:var(--bg)"><b id="sDone">0</b><span style="color:var(--muted)" id="sDoneLabel">Завершено</span></div>
+        <div class="stat" style="background:var(--bg)"><b id="sGoals">0</b><span style="color:var(--muted)" id="sGoalsLabel">Активных целей</span></div>
       </div>
       <p class="muted" id="statsHint">Данные хранятся на устройстве. Создавай резервную копию регулярно.</p>
     </div>
@@ -218,7 +260,7 @@ textarea{min-height:180px;resize:vertical}
         <button id="loginBtn" type="submit" class="primary">Войти</button>
         <button id="signupBtn" type="button">Зарегистрироваться</button>
       </form>
-      <button id="googleBtn" type="button" style="width:100%;background:#fff;border:1px solid #d9e1ea;color:#263445;margin-bottom:12px">Продолжить с Google</button>
+      <button id="googleBtn" type="button" style="width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);margin-bottom:12px">Продолжить с Google</button>
       <div class="row">
         <button id="syncBtn">Синхронизировать</button>
         <button id="logoutBtn">Выйти</button>
@@ -230,12 +272,10 @@ textarea{min-height:180px;resize:vertical}
   <div class="footer" id="footerText">MY DAY · Ваш день, ваши приоритеты</div>
 </main>
 
-<!-- Settings modal (gear) -->
 <div id="settingsModal" class="modal-overlay hidden">
   <div class="modal">
     <h2 id="modalTitle">Настройки</h2>
     <p class="muted" id="modalDesc">Измените текущую дату и время для приложения.</p>
-
     <div class="field">
       <label id="labelDate">Дата</label>
       <input type="date" id="overrideDate">
@@ -257,7 +297,6 @@ textarea{min-height:180px;resize:vertical}
         <option value="uk">Українська</option>
       </select>
     </div>
-
     <div class="modal-actions">
       <button id="resetDateBtn">Сбросить</button>
       <button id="applyDateBtn" class="primary">Применить</button>
@@ -272,421 +311,247 @@ const $ = id => document.getElementById(id);
 const KEY = 'my-day-data-v2';
 const LANG_KEY = 'my-day-lang';
 const OVERRIDE_KEY = 'my-day-override';
+const THEME_KEY = 'my-day-theme';
 
-// ---------- i18n ----------
 const i18n = {
   ru: {
-    heroTitle: 'Планируй. Действуй.',
-    heroSub: 'Твой день под контролем.',
-    labelTotal: 'Всего задач', labelDone: 'Выполнено', labelProgress: 'Прогресс',
-    tabToday: 'Сегодня', tabCalendar: 'Календарь', tabGoals: 'Цели', tabHabits: 'Привычки',
-    tabNotes: 'Заметки', tabStats: 'Статистика', tabSettings: 'Профиль',
-    tasksTitle: 'Задачи на сегодня', addTask: 'Добавить', taskPlaceholder: 'Добавить задачу...',
-    noTasks: 'На сегодня задач нет. Добавь первую.', noTime: 'Без времени',
-    calendarHint: 'Нажмите на дату, чтобы открыть задачи этого дня.',
-    goalsTitle: 'Мои цели', goalPlaceholder: 'Новая цель...', noGoals: 'Добавь цель, к которой хочешь прийти.',
-    habitsTitle: 'Полезные привычки', habitPlaceholder: 'Новая привычка...', noHabits: 'Добавь привычку, которую хочешь закрепить.',
-    habitMeta: 'Отметь выполнение сегодня', notesTitle: 'Заметки', autoSave: 'Автосохранение',
-    notesPlaceholder: 'Идеи, мысли, важные записи...',
-    statsTitle: 'Статистика', sTasks: 'Задач создано', sDone: 'Завершено', sGoals: 'Активных целей',
-    statsHint: 'Данные хранятся на устройстве. Создавай резервную копию регулярно.',
-    settingsTitle: 'Данные и синхронизация', settingsDesc: 'Экспортируй резервную копию или восстанови данные из JSON-файла.',
-    langTitle: 'Язык интерфейса', accountTitle: 'Аккаунт My Day',
-    accountDesc: 'Создай аккаунт по email или войди через Google, чтобы синхронизировать ежедневник.',
-    login: 'Войти', signup: 'Зарегистрироваться', google: 'Продолжить с Google',
-    sync: 'Синхронизировать', logout: 'Выйти', reset: 'Сбросить данные',
-    footer: 'MY DAY · Ваш день, ваши приоритеты',
-    modalTitle: 'Настройки', modalDesc: 'Измените текущую дату и время для приложения.',
-    labelDate: 'Дата', labelTime: 'Время', labelLang: 'Язык',
-    apply: 'Применить', resetDate: 'Сбросить',
-    tasksFor: 'Задачи на',
-    selectedDay: 'Выбранный день'
+    heroTitle:'Планируй. Действуй.', heroSub:'Твой день под контролем.',
+    labelTotal:'Всего задач', labelDone:'Выполнено', labelProgress:'Прогресс',
+    tabToday:'Сегодня', tabCalendar:'Календарь', tabFocus:'Фокус', tabGoals:'Цели', tabHabits:'Привычки',
+    tabNotes:'Заметки', tabStats:'Статистика', tabSettings:'Профиль',
+    tasksTitle:'Задачи на сегодня', addTask:'Добавить', taskPlaceholder:'Добавить задачу...',
+    noTasks:'На сегодня задач нет. Добавь первую.', noTime:'Без времени', searchPlaceholder:'Поиск задач...',
+    calendarHint:'Нажмите на дату, чтобы открыть задачи этого дня.',
+    goalsTitle:'Мои цели', goalPlaceholder:'Новая цель...', noGoals:'Добавь цель, к которой хочешь прийти.',
+    habitsTitle:'Полезные привычки', habitPlaceholder:'Новая привычка...', noHabits:'Добавь привычку, которую хочешь закрепить.',
+    habitMeta:'Отметь выполнение сегодня', notesTitle:'Заметки', autoSave:'Автосохранение',
+    notesPlaceholder:'Идеи, мысли, важные записи...',
+    statsTitle:'Статистика', sTasks:'Задач создано', sDone:'Завершено', sGoals:'Активных целей',
+    statsHint:'Данные хранятся на устройстве. Создавай резервную копию регулярно.',
+    settingsTitle:'Данные и синхронизация', settingsDesc:'Экспортируй резервную копию или восстанови данные из JSON-файла.',
+    langTitle:'Язык интерфейса', accountTitle:'Аккаунт My Day',
+    accountDesc:'Создай аккаунт по email или войди через Google, чтобы синхронизировать ежедневник.',
+    login:'Войти', signup:'Зарегистрироваться', google:'Продолжить с Google',
+    sync:'Синхронизировать', logout:'Выйти', reset:'Сбросить данные',
+    footer:'MY DAY · Ваш день, ваши приоритеты',
+    modalTitle:'Настройки', modalDesc:'Измените текущую дату и время для приложения.',
+    labelDate:'Дата', labelTime:'Время', labelLang:'Язык', apply:'Применить', resetDate:'Сбросить',
+    tasksFor:'Задачи на', focusTitle:'Pomodoro', pomoHint:'25 мин работы · 5 мин отдыха',
+    once:'Один раз', daily:'Каждый день', weekly:'Каждую неделю'
   },
   en: {
-    heroTitle: 'Plan. Act.', heroSub: 'Your day under control.',
-    labelTotal: 'Total tasks', labelDone: 'Completed', labelProgress: 'Progress',
-    tabToday: 'Today', tabCalendar: 'Calendar', tabGoals: 'Goals', tabHabits: 'Habits',
-    tabNotes: 'Notes', tabStats: 'Stats', tabSettings: 'Profile',
-    tasksTitle: 'Tasks for today', addTask: 'Add', taskPlaceholder: 'Add a task...',
-    noTasks: 'No tasks for today. Add the first one.', noTime: 'No time',
-    calendarHint: 'Tap a date to open tasks for that day.',
-    goalsTitle: 'My goals', goalPlaceholder: 'New goal...', noGoals: 'Add a goal you want to achieve.',
-    habitsTitle: 'Habits', habitPlaceholder: 'New habit...', noHabits: 'Add a habit you want to build.',
-    habitMeta: 'Mark as done today', notesTitle: 'Notes', autoSave: 'Autosave',
-    notesPlaceholder: 'Ideas, thoughts, important notes...',
-    statsTitle: 'Statistics', sTasks: 'Tasks created', sDone: 'Completed', sGoals: 'Active goals',
-    statsHint: 'Data is stored on this device. Make regular backups.',
-    settingsTitle: 'Data & Sync', settingsDesc: 'Export a backup or restore from a JSON file.',
-    langTitle: 'Interface language', accountTitle: 'My Day Account',
-    accountDesc: 'Create an account with email or sign in with Google to sync your planner.',
-    login: 'Sign in', signup: 'Sign up', google: 'Continue with Google',
-    sync: 'Sync', logout: 'Sign out', reset: 'Reset data',
-    footer: 'MY DAY · Your day, your priorities',
-    modalTitle: 'Settings', modalDesc: 'Change the current date and time for the app.',
-    labelDate: 'Date', labelTime: 'Time', labelLang: 'Language',
-    apply: 'Apply', resetDate: 'Reset',
-    tasksFor: 'Tasks for', selectedDay: 'Selected day'
-  },
-  es: {
-    heroTitle: 'Planifica. Actúa.', heroSub: 'Tu día bajo control.',
-    labelTotal: 'Tareas totales', labelDone: 'Completadas', labelProgress: 'Progreso',
-    tabToday: 'Hoy', tabCalendar: 'Calendario', tabGoals: 'Metas', tabHabits: 'Hábitos',
-    tabNotes: 'Notas', tabStats: 'Estadísticas', tabSettings: 'Perfil',
-    tasksTitle: 'Tareas de hoy', addTask: 'Añadir', taskPlaceholder: 'Añadir tarea...',
-    noTasks: 'No hay tareas para hoy. Añade la primera.', noTime: 'Sin hora',
-    calendarHint: 'Toca una fecha para ver las tareas de ese día.',
-    goalsTitle: 'Mis metas', goalPlaceholder: 'Nueva meta...', noGoals: 'Añade una meta que quieras lograr.',
-    habitsTitle: 'Hábitos', habitPlaceholder: 'Nuevo hábito...', noHabits: 'Añade un hábito que quieras crear.',
-    habitMeta: 'Marcar como hecho hoy', notesTitle: 'Notas', autoSave: 'Autoguardado',
-    notesPlaceholder: 'Ideas, pensamientos, notas importantes...',
-    statsTitle: 'Estadísticas', sTasks: 'Tareas creadas', sDone: 'Completadas', sGoals: 'Metas activas',
-    statsHint: 'Los datos se guardan en este dispositivo. Haz copias de seguridad regularmente.',
-    settingsTitle: 'Datos y sincronización', settingsDesc: 'Exporta una copia o restaura desde un archivo JSON.',
-    langTitle: 'Idioma de la interfaz', accountTitle: 'Cuenta My Day',
-    accountDesc: 'Crea una cuenta con email o inicia sesión con Google para sincronizar.',
-    login: 'Entrar', signup: 'Registrarse', google: 'Continuar con Google',
-    sync: 'Sincronizar', logout: 'Salir', reset: 'Restablecer datos',
-    footer: 'MY DAY · Tu día, tus prioridades',
-    modalTitle: 'Ajustes', modalDesc: 'Cambia la fecha y hora actuales de la aplicación.',
-    labelDate: 'Fecha', labelTime: 'Hora', labelLang: 'Idioma',
-    apply: 'Aplicar', resetDate: 'Restablecer',
-    tasksFor: 'Tareas del', selectedDay: 'Día seleccionado'
-  },
-  de: {
-    heroTitle: 'Planen. Handeln.', heroSub: 'Dein Tag unter Kontrolle.',
-    labelTotal: 'Aufgaben gesamt', labelDone: 'Erledigt', labelProgress: 'Fortschritt',
-    tabToday: 'Heute', tabCalendar: 'Kalender', tabGoals: 'Ziele', tabHabits: 'Gewohnheiten',
-    tabNotes: 'Notizen', tabStats: 'Statistik', tabSettings: 'Profil',
-    tasksTitle: 'Aufgaben für heute', addTask: 'Hinzufügen', taskPlaceholder: 'Aufgabe hinzufügen...',
-    noTasks: 'Keine Aufgaben für heute. Füge die erste hinzu.', noTime: 'Keine Zeit',
-    calendarHint: 'Tippe auf ein Datum, um die Aufgaben dieses Tages zu öffnen.',
-    goalsTitle: 'Meine Ziele', goalPlaceholder: 'Neues Ziel...', noGoals: 'Füge ein Ziel hinzu, das du erreichen möchtest.',
-    habitsTitle: 'Gewohnheiten', habitPlaceholder: 'Neue Gewohnheit...', noHabits: 'Füge eine Gewohnheit hinzu, die du aufbauen möchtest.',
-    habitMeta: 'Heute als erledigt markieren', notesTitle: 'Notizen', autoSave: 'Autospeichern',
-    notesPlaceholder: 'Ideen, Gedanken, wichtige Notizen...',
-    statsTitle: 'Statistik', sTasks: 'Erstellte Aufgaben', sDone: 'Erledigt', sGoals: 'Aktive Ziele',
-    statsHint: 'Daten werden auf diesem Gerät gespeichert. Erstelle regelmäßig Backups.',
-    settingsTitle: 'Daten & Sync', settingsDesc: 'Exportiere ein Backup oder stelle aus einer JSON-Datei wieder her.',
-    langTitle: 'Sprache der Oberfläche', accountTitle: 'My Day Konto',
-    accountDesc: 'Erstelle ein Konto mit E-Mail oder melde dich mit Google an, um zu synchronisieren.',
-    login: 'Anmelden', signup: 'Registrieren', google: 'Mit Google fortfahren',
-    sync: 'Synchronisieren', logout: 'Abmelden', reset: 'Daten zurücksetzen',
-    footer: 'MY DAY · Dein Tag, deine Prioritäten',
-    modalTitle: 'Einstellungen', modalDesc: 'Ändere das aktuelle Datum und die Uhrzeit der App.',
-    labelDate: 'Datum', labelTime: 'Uhrzeit', labelLang: 'Sprache',
-    apply: 'Übernehmen', resetDate: 'Zurücksetzen',
-    tasksFor: 'Aufgaben für', selectedDay: 'Ausgewählter Tag'
-  },
-  fr: {
-    heroTitle: 'Planifie. Agis.', heroSub: 'Ta journée sous contrôle.',
-    labelTotal: 'Tâches totales', labelDone: 'Terminées', labelProgress: 'Progression',
-    tabToday: 'Aujourd\'hui', tabCalendar: 'Calendrier', tabGoals: 'Objectifs', tabHabits: 'Habitudes',
-    tabNotes: 'Notes', tabStats: 'Statistiques', tabSettings: 'Profil',
-    tasksTitle: 'Tâches du jour', addTask: 'Ajouter', taskPlaceholder: 'Ajouter une tâche...',
-    noTasks: 'Aucune tâche pour aujourd\'hui. Ajoute la première.', noTime: 'Sans heure',
-    calendarHint: 'Appuie sur une date pour ouvrir les tâches de ce jour.',
-    goalsTitle: 'Mes objectifs', goalPlaceholder: 'Nouvel objectif...', noGoals: 'Ajoute un objectif que tu veux atteindre.',
-    habitsTitle: 'Habitudes', habitPlaceholder: 'Nouvelle habitude...', noHabits: 'Ajoute une habitude que tu veux développer.',
-    habitMeta: 'Marquer comme fait aujourd\'hui', notesTitle: 'Notes', autoSave: 'Sauvegarde auto',
-    notesPlaceholder: 'Idées, pensées, notes importantes...',
-    statsTitle: 'Statistiques', sTasks: 'Tâches créées', sDone: 'Terminées', sGoals: 'Objectifs actifs',
-    statsHint: 'Les données sont stockées sur cet appareil. Fais des sauvegardes régulièrement.',
-    settingsTitle: 'Données et sync', settingsDesc: 'Exporte une sauvegarde ou restaure depuis un fichier JSON.',
-    langTitle: 'Langue de l\'interface', accountTitle: 'Compte My Day',
-    accountDesc: 'Crée un compte avec e-mail ou connecte-toi avec Google pour synchroniser.',
-    login: 'Connexion', signup: 'S\'inscrire', google: 'Continuer avec Google',
-    sync: 'Synchroniser', logout: 'Déconnexion', reset: 'Réinitialiser',
-    footer: 'MY DAY · Ta journée, tes priorités',
-    modalTitle: 'Paramètres', modalDesc: 'Modifie la date et l\'heure actuelles de l\'application.',
-    labelDate: 'Date', labelTime: 'Heure', labelLang: 'Langue',
-    apply: 'Appliquer', resetDate: 'Réinitialiser',
-    tasksFor: 'Tâches du', selectedDay: 'Jour sélectionné'
-  },
-  pt: {
-    heroTitle: 'Planeje. Aja.', heroSub: 'Seu dia sob controle.',
-    labelTotal: 'Total de tarefas', labelDone: 'Concluídas', labelProgress: 'Progresso',
-    tabToday: 'Hoje', tabCalendar: 'Calendário', tabGoals: 'Metas', tabHabits: 'Hábitos',
-    tabNotes: 'Notas', tabStats: 'Estatísticas', tabSettings: 'Perfil',
-    tasksTitle: 'Tarefas de hoje', addTask: 'Adicionar', taskPlaceholder: 'Adicionar tarefa...',
-    noTasks: 'Nenhuma tarefa para hoje. Adicione a primeira.', noTime: 'Sem horário',
-    calendarHint: 'Toque em uma data para abrir as tarefas desse dia.',
-    goalsTitle: 'Minhas metas', goalPlaceholder: 'Nova meta...', noGoals: 'Adicione uma meta que deseja alcançar.',
-    habitsTitle: 'Hábitos', habitPlaceholder: 'Novo hábito...', noHabits: 'Adicione um hábito que deseja criar.',
-    habitMeta: 'Marcar como feito hoje', notesTitle: 'Notas', autoSave: 'Salvamento automático',
-    notesPlaceholder: 'Ideias, pensamentos, notas importantes...',
-    statsTitle: 'Estatísticas', sTasks: 'Tarefas criadas', sDone: 'Concluídas', sGoals: 'Metas ativas',
-    statsHint: 'Os dados são armazenados neste dispositivo. Faça backups regularmente.',
-    settingsTitle: 'Dados e sincronização', settingsDesc: 'Exporte um backup ou restaure de um arquivo JSON.',
-    langTitle: 'Idioma da interface', accountTitle: 'Conta My Day',
-    accountDesc: 'Crie uma conta com e-mail ou entre com o Google para sincronizar.',
-    login: 'Entrar', signup: 'Cadastrar', google: 'Continuar com Google',
-    sync: 'Sincronizar', logout: 'Sair', reset: 'Redefinir dados',
-    footer: 'MY DAY · Seu dia, suas prioridades',
-    modalTitle: 'Configurações', modalDesc: 'Altere a data e hora atuais do aplicativo.',
-    labelDate: 'Data', labelTime: 'Hora', labelLang: 'Idioma',
-    apply: 'Aplicar', resetDate: 'Redefinir',
-    tasksFor: 'Tarefas de', selectedDay: 'Dia selecionado'
-  },
-  tr: {
-    heroTitle: 'Planla. Harekete geç.', heroSub: 'Günün kontrol altında.',
-    labelTotal: 'Toplam görev', labelDone: 'Tamamlanan', labelProgress: 'İlerleme',
-    tabToday: 'Bugün', tabCalendar: 'Takvim', tabGoals: 'Hedefler', tabHabits: 'Alışkanlıklar',
-    tabNotes: 'Notlar', tabStats: 'İstatistik', tabSettings: 'Profil',
-    tasksTitle: 'Bugünün görevleri', addTask: 'Ekle', taskPlaceholder: 'Görev ekle...',
-    noTasks: 'Bugün için görev yok. İlkini ekle.', noTime: 'Saat yok',
-    calendarHint: 'O günün görevlerini açmak için bir tarihe dokun.',
-    goalsTitle: 'Hedeflerim', goalPlaceholder: 'Yeni hedef...', noGoals: 'Ulaşmak istediğin bir hedef ekle.',
-    habitsTitle: 'Alışkanlıklar', habitPlaceholder: 'Yeni alışkanlık...', noHabits: 'Oluşturmak istediğin bir alışkanlık ekle.',
-    habitMeta: 'Bugün tamamlandı olarak işaretle', notesTitle: 'Notlar', autoSave: 'Otomatik kaydet',
-    notesPlaceholder: 'Fikirler, düşünceler, önemli notlar...',
-    statsTitle: 'İstatistik', sTasks: 'Oluşturulan görev', sDone: 'Tamamlanan', sGoals: 'Aktif hedefler',
-    statsHint: 'Veriler bu cihazda saklanır. Düzenli yedek alın.',
-    settingsTitle: 'Veri ve senkronizasyon', settingsDesc: 'Yedek dışa aktar veya JSON dosyasından geri yükle.',
-    langTitle: 'Arayüz dili', accountTitle: 'My Day Hesabı',
-    accountDesc: 'E-posta ile hesap oluştur veya Google ile giriş yaparak senkronize et.',
-    login: 'Giriş yap', signup: 'Kayıt ol', google: 'Google ile devam et',
-    sync: 'Senkronize et', logout: 'Çıkış yap', reset: 'Verileri sıfırla',
-    footer: 'MY DAY · Senin günün, senin önceliklerin',
-    modalTitle: 'Ayarlar', modalDesc: 'Uygulamanın mevcut tarih ve saatini değiştir.',
-    labelDate: 'Tarih', labelTime: 'Saat', labelLang: 'Dil',
-    apply: 'Uygula', resetDate: 'Sıfırla',
-    tasksFor: 'Görevler', selectedDay: 'Seçilen gün'
-  },
-  uk: {
-    heroTitle: 'Плануй. Дій.', heroSub: 'Твій день під контролем.',
-    labelTotal: 'Всього завдань', labelDone: 'Виконано', labelProgress: 'Прогрес',
-    tabToday: 'Сьогодні', tabCalendar: 'Календар', tabGoals: 'Цілі', tabHabits: 'Звички',
-    tabNotes: 'Нотатки', tabStats: 'Статистика', tabSettings: 'Профіль',
-    tasksTitle: 'Завдання на сьогодні', addTask: 'Додати', taskPlaceholder: 'Додати завдання...',
-    noTasks: 'На сьогодні завдань немає. Додай перше.', noTime: 'Без часу',
-    calendarHint: 'Натисни на дату, щоб відкрити завдання цього дня.',
-    goalsTitle: 'Мої цілі', goalPlaceholder: 'Нова ціль...', noGoals: 'Додай ціль, до якої хочеш прийти.',
-    habitsTitle: 'Корисні звички', habitPlaceholder: 'Нова звичка...', noHabits: 'Додай звичку, яку хочеш закріпити.',
-    habitMeta: 'Відміть виконання сьогодні', notesTitle: 'Нотатки', autoSave: 'Автозбереження',
-    notesPlaceholder: 'Ідеї, думки, важливі записи...',
-    statsTitle: 'Статистика', sTasks: 'Завдань створено', sDone: 'Завершено', sGoals: 'Активних цілей',
-    statsHint: 'Дані зберігаються на пристрої. Робіть резервні копії регулярно.',
-    settingsTitle: 'Дані та синхронізація', settingsDesc: 'Експортуй резервну копію або віднови з JSON-файлу.',
-    langTitle: 'Мова інтерфейсу', accountTitle: 'Акаунт My Day',
-    accountDesc: 'Створи акаунт за email або увійди через Google, щоб синхронізувати щоденник.',
-    login: 'Увійти', signup: 'Зареєструватися', google: 'Продовжити з Google',
-    sync: 'Синхронізувати', logout: 'Вийти', reset: 'Скинути дані',
-    footer: 'MY DAY · Твій день, твої пріоритети',
-    modalTitle: 'Налаштування', modalDesc: 'Зміни поточну дату та час для додатку.',
-    labelDate: 'Дата', labelTime: 'Час', labelLang: 'Мова',
-    apply: 'Застосувати', resetDate: 'Скинути',
-    tasksFor: 'Завдання на', selectedDay: 'Обраний день'
+    heroTitle:'Plan. Act.', heroSub:'Your day under control.',
+    labelTotal:'Total tasks', labelDone:'Completed', labelProgress:'Progress',
+    tabToday:'Today', tabCalendar:'Calendar', tabFocus:'Focus', tabGoals:'Goals', tabHabits:'Habits',
+    tabNotes:'Notes', tabStats:'Stats', tabSettings:'Profile',
+    tasksTitle:'Tasks for today', addTask:'Add', taskPlaceholder:'Add a task...',
+    noTasks:'No tasks for today. Add the first one.', noTime:'No time', searchPlaceholder:'Search tasks...',
+    calendarHint:'Tap a date to open tasks for that day.',
+    goalsTitle:'My goals', goalPlaceholder:'New goal...', noGoals:'Add a goal you want to achieve.',
+    habitsTitle:'Habits', habitPlaceholder:'New habit...', noHabits:'Add a habit you want to build.',
+    habitMeta:'Mark as done today', notesTitle:'Notes', autoSave:'Autosave',
+    notesPlaceholder:'Ideas, thoughts, important notes...',
+    statsTitle:'Statistics', sTasks:'Tasks created', sDone:'Completed', sGoals:'Active goals',
+    statsHint:'Data is stored on this device. Make regular backups.',
+    settingsTitle:'Data & Sync', settingsDesc:'Export a backup or restore from a JSON file.',
+    langTitle:'Interface language', accountTitle:'My Day Account',
+    accountDesc:'Create an account with email or sign in with Google to sync your planner.',
+    login:'Sign in', signup:'Sign up', google:'Continue with Google',
+    sync:'Sync', logout:'Sign out', reset:'Reset data',
+    footer:'MY DAY · Your day, your priorities',
+    modalTitle:'Settings', modalDesc:'Change the current date and time for the app.',
+    labelDate:'Date', labelTime:'Time', labelLang:'Language', apply:'Apply', resetDate:'Reset',
+    tasksFor:'Tasks for', focusTitle:'Pomodoro', pomoHint:'25 min work · 5 min break',
+    once:'Once', daily:'Every day', weekly:'Every week'
   }
 };
+['es','de','fr','pt','tr','uk'].forEach(l => { if(!i18n[l]) i18n[l] = {...i18n.en}; });
 
 let lang = localStorage.getItem(LANG_KEY) || 'ru';
 let t = i18n[lang] || i18n.ru;
-
-// Override date/time
 let override = null;
 try { override = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || 'null'); } catch {}
+let theme = localStorage.getItem(THEME_KEY) || 'light';
 
 function getNow() {
-  if (override && override.date) {
-    const [y, m, d] = override.date.split('-').map(Number);
-    const [hh = 0, mm = 0, ss = 0] = (override.time || '00:00:00').split(':').map(Number);
-    return new Date(y, m - 1, d, hh, mm, ss);
+  if (override?.date) {
+    const [y,m,d] = override.date.split('-').map(Number);
+    const [hh=0,mm=0,ss=0] = (override.time||'00:00:00').split(':').map(Number);
+    return new Date(y, m-1, d, hh, mm, ss);
   }
   return new Date();
 }
+function today(){ return getNow().toISOString().slice(0,10); }
 
-function today() {
-  return getNow().toISOString().slice(0, 10);
-}
-
-let state = { tasks: [], goals: [], habits: [], notes: '', habitChecks: {} };
+let state = { tasks:[], goals:[], habits:[], notes:'', habitChecks:{} };
 let month = new Date();
 let cloudUser = null;
-let selectedDate = null; // for calendar click
+let selectedDate = null;
+let searchQuery = '';
 
-try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+try { state = {...state, ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch {}
 
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
-  render();
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', theme);
+  $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem(THEME_KEY, theme);
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]));
-}
-
-function applyI18n() {
+function applyI18n(){
   t = i18n[lang] || i18n.ru;
   document.documentElement.lang = lang;
-
-  $('heroTitle').textContent = t.heroTitle;
-  $('heroSub').textContent = t.heroSub;
-  $('labelTotal').textContent = t.labelTotal;
-  $('labelDone').textContent = t.labelDone;
-  $('labelProgress').textContent = t.labelProgress;
-
-  $('tabToday').textContent = t.tabToday;
-  $('tabCalendar').textContent = t.tabCalendar;
-  $('tabGoals').textContent = t.tabGoals;
-  $('tabHabits').textContent = t.tabHabits;
-  $('tabNotes').textContent = t.tabNotes;
-  $('tabStats').textContent = t.tabStats;
-  $('tabSettings').textContent = t.tabSettings;
-
-  $('tasksTitle').textContent = selectedDate ? `${t.tasksFor} ${selectedDate}` : t.tasksTitle;
-  $('addTaskBtn').textContent = t.addTask;
+  const map = {
+    heroTitle:t.heroTitle, heroSub:t.heroSub, labelTotal:t.labelTotal, labelDone:t.labelDone, labelProgress:t.labelProgress,
+    tabToday:t.tabToday, tabCalendar:t.tabCalendar, tabFocus:t.tabFocus, tabGoals:t.tabGoals, tabHabits:t.tabHabits,
+    tabNotes:t.tabNotes, tabStats:t.tabStats, tabSettings:t.tabSettings,
+    tasksTitle: selectedDate ? `${t.tasksFor} ${selectedDate}` : t.tasksTitle,
+    addTaskBtn:t.addTask, calendarHint:t.calendarHint, goalsTitle:t.goalsTitle, addGoalBtn:t.addTask,
+    habitsTitle:t.habitsTitle, addHabitBtn:t.addTask, notesTitle:t.notesTitle, autoSavePill:t.autoSave,
+    statsTitle:t.statsTitle, sTasksLabel:t.sTasks, sDoneLabel:t.sDone, sGoalsLabel:t.sGoals, statsHint:t.statsHint,
+    settingsTitle:t.settingsTitle, settingsDesc:t.settingsDesc, langTitle:t.langTitle, accountTitle:t.accountTitle,
+    accountDesc:t.accountDesc, loginBtn:t.login, signupBtn:t.signup, googleBtn:t.google, syncBtn:t.sync,
+    logoutBtn:t.logout, resetBtn:t.reset, footerText:t.footer, modalTitle:t.modalTitle, modalDesc:t.modalDesc,
+    labelDate:t.labelDate, labelTime:t.labelTime, labelLangModal:t.labelLang, applyDateBtn:t.apply, resetDateBtn:t.resetDate,
+    focusTitle:t.focusTitle, pomoHint:t.pomoHint
+  };
+  Object.entries(map).forEach(([id,val]) => { const el=$(id); if(el) el.textContent = val; });
   $('taskInput').placeholder = t.taskPlaceholder;
-
-  $('calendarHint').textContent = t.calendarHint;
-  $('goalsTitle').textContent = t.goalsTitle;
   $('goalInput').placeholder = t.goalPlaceholder;
-  $('addGoalBtn').textContent = t.addTask;
-
-  $('habitsTitle').textContent = t.habitsTitle;
   $('habitInput').placeholder = t.habitPlaceholder;
-  $('addHabitBtn').textContent = t.addTask;
-
-  $('notesTitle').textContent = t.notesTitle;
-  $('autoSavePill').textContent = t.autoSave;
   $('notesArea').placeholder = t.notesPlaceholder;
-
-  $('statsTitle').textContent = t.statsTitle;
-  $('sTasksLabel').textContent = t.sTasks;
-  $('sDoneLabel').textContent = t.sDone;
-  $('sGoalsLabel').textContent = t.sGoals;
-  $('statsHint').textContent = t.statsHint;
-
-  $('settingsTitle').textContent = t.settingsTitle;
-  $('settingsDesc').textContent = t.settingsDesc;
-  $('langTitle').textContent = t.langTitle;
-  $('accountTitle').textContent = t.accountTitle;
-  $('accountDesc').textContent = t.accountDesc;
-  $('loginBtn').textContent = t.login;
-  $('signupBtn').textContent = t.signup;
-  $('googleBtn').textContent = t.google;
-  $('syncBtn').textContent = t.sync;
-  $('logoutBtn').textContent = t.logout;
-  $('resetBtn').textContent = t.reset;
-  $('footerText').textContent = t.footer;
-
-  // modal
-  $('modalTitle').textContent = t.modalTitle;
-  $('modalDesc').textContent = t.modalDesc;
-  $('labelDate').textContent = t.labelDate;
-  $('labelTime').textContent = t.labelTime;
-  $('labelLangModal').textContent = t.labelLang;
-  $('applyDateBtn').textContent = t.apply;
-  $('resetDateBtn').textContent = t.resetDate;
-
+  $('searchInput').placeholder = t.searchPlaceholder || 'Search...';
+  const rep = $('taskRepeat');
+  if(rep){
+    rep.options[0].text = t.once || 'Once';
+    rep.options[1].text = t.daily || 'Daily';
+    rep.options[2].text = t.weekly || 'Weekly';
+  }
   $('langSelect').value = lang;
   $('modalLangSelect').value = lang;
 }
 
-function updateLiveClock() {
+function updateLiveClock(){
   const now = getNow();
-  const locale = lang === 'en' ? 'en-US' : lang === 'uk' ? 'uk-UA' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : lang === 'pt' ? 'pt-PT' : lang === 'tr' ? 'tr-TR' : 'ru-RU';
-
-  $('liveDate').innerHTML = '<strong>' + new Intl.DateTimeFormat(locale, {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-  }).format(now) + '</strong>';
-
-  $('liveTime').innerHTML = '<strong>' + new Intl.DateTimeFormat(locale, {
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  }).format(now) + '</strong>';
+  const locale = {ru:'ru-RU',en:'en-US',uk:'uk-UA',de:'de-DE',fr:'fr-FR',es:'es-ES',pt:'pt-PT',tr:'tr-TR'}[lang]||'ru-RU';
+  $('liveDate').innerHTML = '<strong>'+new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)+'</strong>';
+  $('liveTime').innerHTML = '<strong>'+new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now)+'</strong>';
 }
 
-function render() {
-  const viewDate = selectedDate || today();
-  const tasks = state.tasks.filter(t => t.date === viewDate);
-  const done = state.tasks.filter(t => t.done).length;
-  const rate = state.tasks.length ? Math.round(done / state.tasks.length * 100) : 0;
+async function loadWeather(){
+  try{
+    const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000}));
+    const {latitude:lat, longitude:lon} = pos.coords;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);
+    const data = await r.json();
+    const temp = Math.round(data.current.temperature_2m);
+    const code = data.current.weather_code;
+    const icon = code===0?'☀️':code<3?'⛅':code<50?'☁️':code<70?'🌧️':code<80?'❄️':'🌫️';
+    $('weatherBox').textContent = `${icon} ${temp}°C`;
+    $('weatherBox').classList.remove('hidden');
+  }catch{
+    $('weatherBox').classList.add('hidden');
+  }
+}
 
+function render(){
+  const viewDate = selectedDate || today();
+  let tasks = state.tasks.filter(x => x.date === viewDate);
+  if(searchQuery){
+    const q = searchQuery.toLowerCase();
+    tasks = tasks.filter(x => x.title.toLowerCase().includes(q));
+  }
+  const done = state.tasks.filter(x=>x.done).length;
+  const rate = state.tasks.length ? Math.round(done/state.tasks.length*100) : 0;
   $('totalStat').textContent = state.tasks.length;
   $('doneStat').textContent = done;
-  $('rateStat').textContent = rate + '%';
+  $('rateStat').textContent = rate+'%';
   $('taskCount').textContent = tasks.length;
-
   $('tasksTitle').textContent = selectedDate ? `${t.tasksFor} ${selectedDate}` : t.tasksTitle;
 
-  $('taskList').innerHTML = tasks.length
-    ? tasks.sort((a, b) => (a.time || '').localeCompare(b.time || '')).map(task =>
-      `<div class="task">
-        <input type="checkbox" data-check="${task.id}" ${task.done ? 'checked' : ''}>
-        <div class="task-main">
-          <div class="${task.done ? 'done' : ''}">${esc(task.title)}</div>
-          <div class="meta">${task.time || t.noTime}</div>
-        </div>
-        <button class="delete" data-del="${task.id}">✕</button>
-      </div>`).join('')
-    : `<div class="empty">${t.noTasks}</div>`;
+  $('taskList').innerHTML = tasks.length ? tasks.sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(task =>
+    `<div class="task">
+      <input type="checkbox" data-check="${task.id}" ${task.done?'checked':''}>
+      <div class="task-main">
+        <div class="${task.done?'done':''}">${esc(task.title)}${task.repeat?`<span class="badge-repeat">${task.repeat==='daily'?(t.daily||'daily'):(t.weekly||'weekly')}</span>`:''}</div>
+        <div class="meta">${task.time || t.noTime}</div>
+      </div>
+      <button class="delete" data-del="${task.id}">✕</button>
+    </div>`).join('') : `<div class="empty">${t.noTasks}</div>`;
 
-  $('goalList').innerHTML = state.goals.length
-    ? state.goals.map(g =>
-      `<div class="goal item">
-        <input type="checkbox" data-goal="${g.id}" ${g.done ? 'checked' : ''}>
-        <div class="task-main ${g.done ? 'done' : ''}">${esc(g.title)}<div class="meta">${g.date || '—'}</div></div>
-        <button class="delete" data-gdel="${g.id}">✕</button>
-      </div>`).join('')
-    : `<div class="empty">${t.noGoals}</div>`;
+  $('goalList').innerHTML = state.goals.length ? state.goals.map(g =>
+    `<div class="item"><input type="checkbox" data-goal="${g.id}" ${g.done?'checked':''}>
+      <div class="task-main ${g.done?'done':''}">${esc(g.title)}<div class="meta">${g.date||'—'}</div></div>
+      <button class="delete" data-gdel="${g.id}">✕</button></div>`).join('') : `<div class="empty">${t.noGoals}</div>`;
 
-  $('habitList').innerHTML = state.habits.length
-    ? state.habits.map(h =>
-      `<div class="habit item">
-        <input type="checkbox" data-habit="${h.id}" ${state.habitChecks[today() + '_' + h.id] ? 'checked' : ''}>
-        <div class="task-main">${esc(h.title)}<div class="meta">${t.habitMeta}</div></div>
-        <button class="delete" data-hdel="${h.id}">✕</button>
-      </div>`).join('')
-    : `<div class="empty">${t.noHabits}</div>`;
+  $('habitList').innerHTML = state.habits.length ? state.habits.map(h =>
+    `<div class="item"><input type="checkbox" data-habit="${h.id}" ${state.habitChecks[today()+'_'+h.id]?'checked':''}>
+      <div class="task-main">${esc(h.title)}<div class="meta">${t.habitMeta}</div></div>
+      <button class="delete" data-hdel="${h.id}">✕</button></div>`).join('') : `<div class="empty">${t.noHabits}</div>`;
 
   $('notesArea').value = state.notes;
   $('sTasks').textContent = state.tasks.length;
   $('sDone').textContent = done;
-  $('sGoals').textContent = state.goals.filter(g => !g.done).length;
-
+  $('sGoals').textContent = state.goals.filter(g=>!g.done).length;
   renderCalendar();
 }
 
-function renderCalendar() {
-  const y = month.getFullYear();
-  const m = month.getMonth();
-  const first = (new Date(y, m, 1).getDay() + 6) % 7;
-  const days = new Date(y, m + 1, 0).getDate();
-  const locale = lang === 'en' ? 'en-US' : lang === 'uk' ? 'uk-UA' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : lang === 'pt' ? 'pt-PT' : lang === 'tr' ? 'tr-TR' : 'ru-RU';
-
-  $('monthTitle').textContent = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month);
-
-  const names = lang === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su']
-    : lang === 'de' ? ['Mo','Di','Mi','Do','Fr','Sa','So']
-    : lang === 'fr' ? ['Lu','Ma','Me','Je','Ve','Sa','Di']
-    : lang === 'es' ? ['Lu','Ma','Mi','Ju','Vi','Sá','Do']
-    : lang === 'pt' ? ['Se','Te','Qu','Qu','Se','Sá','Do']
-    : lang === 'tr' ? ['Pt','Sa','Ça','Pe','Cu','Ct','Pz']
-    : lang === 'uk' ? ['Пн','Вт','Ср','Чт','Пт','Сб','Нд']
-    : ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-
-  let html = names.map(n => `<div class="muted" style="text-align:center">${n}</div>`).join('');
-  html += Array(first).fill('<div></div>').join('');
-
-  for (let i = 1; i <= days; i++) {
-    const d = String(i).padStart(2, '0');
-    const iso = `${y}-${String(m + 1).padStart(2, '0')}-${d}`;
-    const n = state.tasks.filter(t => t.date === iso).length;
-    const isToday = iso === today();
-    const isSelected = iso === selectedDate;
-    html += `<div class="day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-date="${iso}">
-      ${i}<small>${n ? n : ''}</small>
-    </div>`;
+function renderCalendar(){
+  const y = month.getFullYear(), m = month.getMonth();
+  const first = (new Date(y,m,1).getDay()+6)%7;
+  const days = new Date(y,m+1,0).getDate();
+  const locale = {ru:'ru-RU',en:'en-US',uk:'uk-UA',de:'de-DE',fr:'fr-FR',es:'es-ES',pt:'pt-PT',tr:'tr-TR'}[lang]||'ru-RU';
+  $('monthTitle').textContent = new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(month);
+  const names = lang==='en'?['Mo','Tu','We','Th','Fr','Sa','Su']:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  let html = names.map(n=>`<div class="muted" style="text-align:center">${n}</div>`).join('') + Array(first).fill('<div></div>').join('');
+  for(let i=1;i<=days;i++){
+    const d=String(i).padStart(2,'0');
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${d}`;
+    const n=state.tasks.filter(t=>t.date===iso).length;
+    html += `<div class="day ${iso===today()?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}">${i}<small>${n||''}</small></div>`;
   }
   $('calendarGrid').innerHTML = html;
 }
 
-// ---------- Events ----------
+// Pomodoro
+let pomoSeconds = 25*60, pomoTimer = null, pomoRunning = false;
+function updatePomo(){
+  const m = Math.floor(pomoSeconds/60), s = pomoSeconds%60;
+  $('pomoTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function startPomo(){
+  if(pomoRunning) return;
+  pomoRunning = true;
+  pomoTimer = setInterval(()=>{
+    if(pomoSeconds<=0){
+      clearInterval(pomoTimer); pomoRunning=false;
+      if('Notification' in window && Notification.permission==='granted'){
+        new Notification('My Day', {body: 'Pomodoro finished!'});
+      }
+      return;
+    }
+    pomoSeconds--; updatePomo();
+  },1000);
+}
+function pausePomo(){ clearInterval(pomoTimer); pomoRunning=false; }
+function resetPomo(sec=25*60){ pausePomo(); pomoSeconds=sec; updatePomo(); }
+
+$('pomoStart').onclick = startPomo;
+$('pomoPause').onclick = pausePomo;
+$('pomoReset').onclick = ()=>resetPomo();
+$('pomoWork').onclick = ()=>resetPomo(25*60);
+$('pomoShort').onclick = ()=>resetPomo(5*60);
+$('pomoLong').onclick = ()=>resetPomo(15*60);
+
+// Events
 $('tabs').onclick = e => {
   const b = e.target.closest('[data-tab]');
-  if (!b) return;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === b.dataset.tab));
-  if (b.dataset.tab === 'today') selectedDate = null;
+  if(!b) return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
+  if(b.dataset.tab==='today') selectedDate=null;
   render();
 };
 
@@ -698,227 +563,142 @@ $('taskForm').onsubmit = e => {
     title: $('taskInput').value.trim(),
     time: $('taskTime').value,
     date,
-    done: false
+    done: false,
+    repeat: $('taskRepeat').value || ''
   });
-  $('taskInput').value = '';
-  $('taskTime').value = '';
+  $('taskInput').value=''; $('taskTime').value=''; $('taskRepeat').value='';
   save();
 };
 
 $('goalForm').onsubmit = e => {
   e.preventDefault();
-  state.goals.push({
-    id: crypto.randomUUID(),
-    title: $('goalInput').value.trim(),
-    date: $('goalDate').value,
-    done: false
-  });
-  $('goalInput').value = '';
-  $('goalDate').value = '';
-  save();
+  state.goals.push({id:crypto.randomUUID(), title:$('goalInput').value.trim(), date:$('goalDate').value, done:false});
+  $('goalInput').value=''; $('goalDate').value=''; save();
 };
 
 $('habitForm').onsubmit = e => {
   e.preventDefault();
-  state.habits.push({ id: crypto.randomUUID(), title: $('habitInput').value.trim() });
-  $('habitInput').value = '';
-  save();
+  state.habits.push({id:crypto.randomUUID(), title:$('habitInput').value.trim()});
+  $('habitInput').value=''; save();
 };
+
+$('searchInput').oninput = e => { searchQuery = e.target.value.trim(); render(); };
 
 document.addEventListener('change', e => {
   const d = e.target.dataset;
-  if (d.check) {
-    const task = state.tasks.find(x => x.id === d.check);
-    if (task) task.done = e.target.checked;
-    save();
-  }
-  if (d.goal) {
-    const g = state.goals.find(x => x.id === d.goal);
-    if (g) g.done = e.target.checked;
-    save();
-  }
-  if (d.habit) {
-    state.habitChecks[today() + '_' + d.habit] = e.target.checked;
-    save();
-  }
+  if(d.check){ const task=state.tasks.find(x=>x.id===d.check); if(task){ task.done=e.target.checked; save(); } }
+  if(d.goal){ const g=state.goals.find(x=>x.id===d.goal); if(g){ g.done=e.target.checked; save(); } }
+  if(d.habit){ state.habitChecks[today()+'_'+d.habit]=e.target.checked; save(); }
 });
 
 document.addEventListener('click', e => {
   const d = e.target.dataset;
-  if (d.del) { state.tasks = state.tasks.filter(x => x.id !== d.del); save(); }
-  if (d.gdel) { state.goals = state.goals.filter(x => x.id !== d.gdel); save(); }
-  if (d.hdel) { state.habits = state.habits.filter(x => x.id !== d.hdel); save(); }
-
-  // Calendar day click
+  if(d.del){ state.tasks=state.tasks.filter(x=>x.id!==d.del); save(); }
+  if(d.gdel){ state.goals=state.goals.filter(x=>x.id!==d.gdel); save(); }
+  if(d.hdel){ state.habits=state.habits.filter(x=>x.id!==d.hdel); save(); }
   const dayEl = e.target.closest('[data-date]');
-  if (dayEl) {
+  if(dayEl){
     selectedDate = dayEl.dataset.date;
-    // switch to Today tab and show tasks of that day
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === 'today'));
-    document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'today'));
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='today'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='today'));
     render();
   }
 });
 
-$('notesArea').oninput = e => {
-  state.notes = e.target.value;
-  localStorage.setItem(KEY, JSON.stringify(state));
+$('notesArea').oninput = e => { state.notes=e.target.value; localStorage.setItem(KEY, JSON.stringify(state)); };
+$('prevMonth').onclick = ()=>{ month.setMonth(month.getMonth()-1); renderCalendar(); };
+$('nextMonth').onclick = ()=>{ month.setMonth(month.getMonth()+1); renderCalendar(); };
+
+$('exportBtn').onclick = ()=>{
+  const a=document.createElement('a');
+  const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  a.href=u; a.download='my-day-backup.json'; a.click(); URL.revokeObjectURL(u);
 };
-
-$('prevMonth').onclick = () => { month.setMonth(month.getMonth() - 1); renderCalendar(); };
-$('nextMonth').onclick = () => { month.setMonth(month.getMonth() + 1); renderCalendar(); };
-
-$('exportBtn').onclick = () => {
-  const a = document.createElement('a');
-  const u = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.href = u; a.download = 'my-day-backup.json'; a.click();
-  URL.revokeObjectURL(u);
-};
-
-$('importBtn').onclick = () => $('importFile').click();
+$('importBtn').onclick = ()=>$('importFile').click();
 $('importFile').onchange = async e => {
-  try {
-    const x = JSON.parse(await e.target.files[0].text());
-    if (!Array.isArray(x.tasks) || !Array.isArray(x.goals) || !Array.isArray(x.habits)) throw Error();
-    state = x; save();
-  } catch { alert('Import failed'); }
+  try{
+    const x=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(x.tasks)) throw Error();
+    state=x; save();
+  }catch{ alert('Import failed'); }
 };
+$('resetBtn').onclick = ()=>{ if(confirm('Reset all data?')){ state={tasks:[],goals:[],habits:[],notes:'',habitChecks:{}}; save(); } };
 
-$('resetBtn').onclick = () => {
-  if (confirm('Reset all data?')) {
-    state = { tasks: [], goals: [], habits: [], notes: '', habitChecks: {} };
-    save();
-  }
-};
+$('notifyBtn').onclick = async ()=>{ if('Notification' in window) await Notification.requestPermission(); };
+$('themeBtn').onclick = ()=>{ theme = theme==='dark'?'light':'dark'; applyTheme(); };
 
-$('notifyBtn').onclick = async () => {
-  if (!('Notification' in window)) return;
-  await Notification.requestPermission();
-};
-
-// Gear modal
-$('gearBtn').onclick = () => {
-  const now = getNow();
-  $('overrideDate').value = now.toISOString().slice(0, 10);
-  $('overrideTime').value = now.toTimeString().slice(0, 8);
-  $('modalLangSelect').value = lang;
+$('gearBtn').onclick = ()=>{
+  const now=getNow();
+  $('overrideDate').value=now.toISOString().slice(0,10);
+  $('overrideTime').value=now.toTimeString().slice(0,8);
+  $('modalLangSelect').value=lang;
   $('settingsModal').classList.remove('hidden');
 };
-
-$('settingsModal').onclick = e => {
-  if (e.target === $('settingsModal')) $('settingsModal').classList.add('hidden');
-};
-
-$('applyDateBtn').onclick = () => {
-  override = {
-    date: $('overrideDate').value,
-    time: $('overrideTime').value || '00:00:00'
-  };
+$('settingsModal').onclick = e => { if(e.target===$('settingsModal')) $('settingsModal').classList.add('hidden'); };
+$('applyDateBtn').onclick = ()=>{
+  override={date:$('overrideDate').value, time:$('overrideTime').value||'00:00:00'};
   localStorage.setItem(OVERRIDE_KEY, JSON.stringify(override));
-
-  const newLang = $('modalLangSelect').value;
-  if (newLang !== lang) {
-    lang = newLang;
-    localStorage.setItem(LANG_KEY, lang);
-  }
-
+  const newLang=$('modalLangSelect').value;
+  if(newLang!==lang){ lang=newLang; localStorage.setItem(LANG_KEY,lang); }
   $('settingsModal').classList.add('hidden');
-  applyI18n();
-  updateLiveClock();
-  render();
+  applyI18n(); updateLiveClock(); render();
 };
-
-$('resetDateBtn').onclick = () => {
-  override = null;
-  localStorage.removeItem(OVERRIDE_KEY);
-  $('settingsModal').classList.add('hidden');
-  updateLiveClock();
-  render();
+$('resetDateBtn').onclick = ()=>{
+  override=null; localStorage.removeItem(OVERRIDE_KEY);
+  $('settingsModal').classList.add('hidden'); updateLiveClock(); render();
 };
+$('langSelect').onchange = e => { lang=e.target.value; localStorage.setItem(LANG_KEY,lang); applyI18n(); render(); };
 
-// Language selectors
-$('langSelect').onchange = e => {
-  lang = e.target.value;
-  localStorage.setItem(LANG_KEY, lang);
-  applyI18n();
-  render();
-};
-
-// Cloud auth (same as before)
-function cloudStatus(s) { $('cloudStatus').textContent = s; }
-
-async function finishAuth(session, message) {
-  if (!session) { cloudStatus(message); return; }
-  cloudUser = session;
-  const remote = await cloudLoad(session);
-  if (remote) {
-    state = remote;
-    localStorage.setItem(KEY, JSON.stringify(state));
-    render();
-  } else {
-    await cloudSave(session, state);
-  }
+function cloudStatus(s){ $('cloudStatus').textContent=s; }
+async function finishAuth(session,message){
+  if(!session){ cloudStatus(message); return; }
+  cloudUser=session;
+  const remote=await cloudLoad(session);
+  if(remote){ state=remote; localStorage.setItem(KEY,JSON.stringify(state)); render(); }
+  else await cloudSave(session,state);
   cloudStatus('OK');
 }
-
-function authReady() {
-  if (!cloudConfigured()) {
-    cloudStatus('Supabase not configured');
-    return false;
-  }
-  return true;
-}
-
+function authReady(){ if(!cloudConfigured()){ cloudStatus('Supabase not configured'); return false; } return true; }
 $('authForm').onsubmit = async e => {
-  e.preventDefault();
-  if (!authReady()) return;
-  try {
-    const s = await cloudSignInOrSignUp($('authEmail').value.trim(), $('authPassword').value);
-    await finishAuth(s, 'Check email');
-  } catch (err) { cloudStatus(err.message); }
+  e.preventDefault(); if(!authReady()) return;
+  try{ const s=await cloudSignInOrSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Check email'); }
+  catch(err){ cloudStatus(err.message); }
 };
-
-$('signupBtn').onclick = async () => {
-  if (!authReady()) return;
-  try {
-    const s = await cloudSignUp($('authEmail').value.trim(), $('authPassword').value);
-    await finishAuth(s, 'Check email');
-  } catch (err) { cloudStatus(err.message); }
+$('signupBtn').onclick = async ()=>{
+  if(!authReady()) return;
+  try{ const s=await cloudSignUp($('authEmail').value.trim(),$('authPassword').value); await finishAuth(s,'Check email'); }
+  catch(err){ cloudStatus(err.message); }
 };
+$('googleBtn').onclick = async ()=>{ if(!authReady()) return; try{ await cloudGoogleSignIn(); }catch(err){ cloudStatus(err.message); } };
+$('syncBtn').onclick = async ()=>{ if(!cloudUser) return; try{ await cloudSave(cloudUser,state); cloudStatus('Synced'); }catch(e){ cloudStatus(e.message); } };
+$('logoutBtn').onclick = async ()=>{ try{ await cloudSignOut(); cloudUser=null; cloudStatus('Signed out'); }catch(e){ cloudStatus(e.message); } };
 
-$('googleBtn').onclick = async () => {
-  if (!authReady()) return;
-  try { await cloudGoogleSignIn(); } catch (err) { cloudStatus(err.message); }
-};
+if(cloudConfigured()){
+  cloudSession().then(async s=>{
+    if(s){ cloudUser=s; const remote=await cloudLoad(s); if(remote){ state=remote; localStorage.setItem(KEY,JSON.stringify(state)); render(); } cloudStatus('Connected'); }
+  }).catch(e=>cloudStatus(e.message));
+}
 
-$('syncBtn').onclick = async () => {
-  if (!cloudUser) return;
-  try { await cloudSave(cloudUser, state); cloudStatus('Synced'); } catch (e) { cloudStatus(e.message); }
-};
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-$('logoutBtn').onclick = async () => {
-  try { await cloudSignOut(); cloudUser = null; cloudStatus('Signed out'); } catch (e) { cloudStatus(e.message); }
-};
-
-if (cloudConfigured()) {
-  cloudSession().then(async s => {
-    if (s) {
-      cloudUser = s;
-      const remote = await cloudLoad(s);
-      if (remote) { state = remote; localStorage.setItem(KEY, JSON.stringify(state)); render(); }
-      cloudStatus('Connected');
+(function ensureRecurring(){
+  const todayStr = today();
+  state.tasks.filter(t=>t.repeat && t.date < todayStr).forEach(t=>{
+    const exists = state.tasks.some(x=>x.title===t.title && x.date===todayStr && x.repeat===t.repeat);
+    if(!exists){
+      if(t.repeat==='daily' || (t.repeat==='weekly' && new Date(t.date).getDay()===new Date(todayStr).getDay())){
+        state.tasks.push({...t, id:crypto.randomUUID(), date:todayStr, done:false});
+      }
     }
-  }).catch(e => cloudStatus(e.message));
-}
+  });
+})();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
-
-// Init
+applyTheme();
 applyI18n();
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
+loadWeather();
+updatePomo();
 render();
 </script>
 </body>
