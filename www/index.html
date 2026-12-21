@@ -29,7 +29,35 @@ header::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;hei
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:15px}
 .brand-badge{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:18px;backdrop-filter:blur(8px)}
-.live-time{position:absolute;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,30px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+.clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:2}
+.digit-clock{display:flex;align-items:center;gap:5px}
+.digit-box{
+  min-width:28px;height:36px;padding:0 6px;
+  display:grid;place-items:center;
+  background:rgba(255,255,255,.16);
+  border:1.5px solid rgba(255,255,255,.45);
+  border-radius:8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:clamp(18px,3.2vw,24px);font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:#fff;line-height:1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.15);
+  backdrop-filter:blur(6px);
+}
+.digit-sep{font-size:20px;font-weight:800;opacity:.9;padding:0 1px;font-family:ui-monospace,monospace}
+.clock-gear{
+  width:34px;height:34px;border:1.5px solid rgba(255,255,255,.4);
+  border-radius:10px;background:rgba(255,255,255,.14);color:#fff;
+  display:grid;place-items:center;font-size:15px;cursor:pointer;
+  backdrop-filter:blur(6px);transition:.15s;
+}
+.clock-gear:hover{background:rgba(255,255,255,.28)}
+.tools-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tools-tab{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:650;font-size:13px}
+.tools-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tools-panel{display:none}.tools-panel.active{display:block}
+.timer-display{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:36px;font-weight:800;text-align:center;margin:12px 0;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.alarm-list{margin-top:10px}.alarm-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
 .header-actions{display:flex;gap:8px}
 .icon-btn{width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:17px;backdrop-filter:blur(8px);transition:.15s}
 .icon-btn:hover{background:rgba(255,255,255,.24)}
@@ -85,14 +113,18 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
 .modal-actions{display:flex;gap:8px;margin-top:16px}.modal-actions button{flex:1}
 .hidden{display:none!important}
 .badge-repeat{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;background:var(--primary-soft);color:var(--primary);padding:2px 7px;border-radius:999px}
-@media(max-width:700px){.form{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}.live-time{position:static;transform:none;order:3;width:100%;text-align:center;margin-top:8px}.top{flex-wrap:wrap}}
+@media(max-width:700px){.form{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}.clock-block{position:static;transform:none;order:3;width:100%;justify-content:center;margin-top:8px}.top{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <div class="brand"><div class="brand-badge">📅</div>MY DAY</div>
-    <div class="live-time" id="liveTime">—:—:—</div>
+    <div class="clock-block">
+      <div class="digit-clock" id="liveTimeDigits" aria-live="polite"></div>
+      <button type="button" class="clock-gear" id="clockGearBtn" title="Clock">⚙️</button>
+    </div>
+    <div class="live-time" id="liveTime" hidden>—:—:—</div>
     <div class="header-actions">
       <button class="icon-btn" id="themeBtn" title="Theme">🌙</button>
       <button class="icon-btn" id="notifyBtn" title="Notifications">🔔</button>
@@ -220,6 +252,72 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
     </div>
   </div>
 </div>
+
+<div class="modal-overlay hidden" id="clockToolsModal">
+  <div class="modal" style="max-width:460px">
+    <h2 id="clockToolsTitle">Часы</h2>
+    <p class="muted" id="clockToolsDesc">Регион, время, будильник, секундомер и таймер</p>
+    <div class="tools-tabs" id="toolsTabs">
+      <button type="button" class="tools-tab active" data-tool="region" id="toolTabRegion">Регион</button>
+      <button type="button" class="tools-tab" data-tool="time" id="toolTabTime">Время</button>
+      <button type="button" class="tools-tab" data-tool="alarm" id="toolTabAlarm">Будильник</button>
+      <button type="button" class="tools-tab" data-tool="stopwatch" id="toolTabStopwatch">Секундомер</button>
+      <button type="button" class="tools-tab" data-tool="countdown" id="toolTabCountdown">Таймер</button>
+    </div>
+    <div class="tools-panel active" id="toolRegion">
+      <div class="field"><label id="labelRegion">Регион / часовой пояс</label>
+        <select id="regionSelect"></select>
+      </div>
+      <div class="field"><label id="labelHourFormat">Формат времени</label>
+        <select id="hourFormatSelect">
+          <option value="24">24 часа</option>
+          <option value="12">12 часов (AM/PM)</option>
+        </select>
+      </div>
+    </div>
+    <div class="tools-panel" id="toolTime">
+      <div class="field"><label id="labelOverrideDate2">Дата</label><input type="date" id="clockOverrideDate"></div>
+      <div class="field"><label id="labelOverrideTime2">Время</label><input type="time" id="clockOverrideTime" step="1"></div>
+      <div class="modal-actions">
+        <button class="ghost" type="button" id="clockResetDateBtn">Сбросить</button>
+        <button class="primary" type="button" id="clockApplyDateBtn">Применить</button>
+      </div>
+    </div>
+    <div class="tools-panel" id="toolAlarm">
+      <div class="form" style="grid-template-columns:1fr 110px auto">
+        <input id="alarmLabel" placeholder="Будильник" maxlength="40">
+        <input id="alarmTime" type="time">
+        <button class="primary" type="button" id="addAlarmBtn">+</button>
+      </div>
+      <div class="alarm-list" id="alarmList"></div>
+    </div>
+    <div class="tools-panel" id="toolStopwatch">
+      <div class="timer-display" id="stopwatchDisplay">00:00.00</div>
+      <div class="pomo-controls">
+        <button class="primary" type="button" id="swStart">Старт</button>
+        <button class="ghost" type="button" id="swPause">Пауза</button>
+        <button class="ghost" type="button" id="swReset">Сброс</button>
+      </div>
+    </div>
+    <div class="tools-panel" id="toolCountdown">
+      <div class="form" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px">
+        <div class="field" style="margin:0"><label>Чч</label><input type="number" id="cdH" min="0" max="23" value="0"></div>
+        <div class="field" style="margin:0"><label>Мм</label><input type="number" id="cdM" min="0" max="59" value="5"></div>
+        <div class="field" style="margin:0"><label>Сс</label><input type="number" id="cdS" min="0" max="59" value="0"></div>
+      </div>
+      <div class="timer-display" id="countdownDisplay">05:00</div>
+      <div class="pomo-controls">
+        <button class="primary" type="button" id="cdStart">Старт</button>
+        <button class="ghost" type="button" id="cdPause">Пауза</button>
+        <button class="ghost" type="button" id="cdReset">Сброс</button>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="ghost" type="button" id="clockToolsClose" style="flex:1">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <script src="./app.js" defer></script>
 </body>
 </html>
