@@ -34,6 +34,7 @@ export async function cloudSignInOrSignUp(email, password) {
   const c = await getClient();
   const { data, error } = await c.auth.signInWithPassword({ email, password });
   if (!error) return data.session;
+  // if user not found / invalid — try sign up
   const { data: up, error: upErr } = await c.auth.signUp({
     email,
     password,
