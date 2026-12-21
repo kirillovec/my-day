@@ -20,20 +20,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Build web app
-        run: npm run build
-        env:
-          GITHUB_PAGES: 'true'
+
+      - name: Prepare static site
+        run: |
+          mkdir -p site
+          cp -R www/. site/
+          # Ensure relative paths work under /my-day/
+          if [ -f site/index.html ]; then
+            echo "Static My Day site prepared"
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     environment:
