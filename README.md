@@ -35,11 +35,44 @@ npm run desktop:dist
 
 The installer is written to `release/`. The GitHub Actions workflow uploads it as `my-day-windows-installer`.
 
-## Supabase cloud sync
+## Supabase authentication, cloud sync and shared spaces
 
-The app is configured to use the existing Supabase project. The table and row-level security policies are defined in `supabase/migrations/001_user_data.sql`. Only the public publishable key belongs in the client. Never put a service-role or secret key in this repository or in an app package.
+The web app uses the Supabase project configured in `www/supabase-config.js`. The browser key must be a Supabase publishable key; never put a service-role or secret key in this repository.
 
-Cloud sync stores one JSON payload per user. After signing in, changes are uploaded automatically (with a short delay) once the initial device/cloud choice is resolved. If both the device and cloud already contain data, the app avoids silently replacing either copy: choose **Sync** to upload the device copy or **Load from cloud** to replace the device copy. Export a JSON backup before switching directions. Email/password authentication is available; Google sign-in is not exposed until its OAuth redirects are verified for packaged Android and Windows builds.
+### Database setup
+
+In the Supabase Dashboard, open **SQL Editor** and run these migrations in order if they have not already been applied:
+
+1. `supabase/migrations/001_user_data.sql` — private per-account planner data with row-level security.
+2. `supabase/migrations/002_shared_spaces.sql` — invite-code shared spaces, membership checks and Realtime publication.
+
+The signed-in user can keep a private planner synced across devices, create a shared space, and invite another registered user by code. Shared task, goal and note payloads are visible only to members of that space. Changes are sent through Supabase Realtime; simultaneous edits are currently resolved by the user's explicit reload prompt, not by field-level merge.
+
+### Authentication providers
+
+In **Authentication → Providers**:
+
+- Enable **Email**. Configure email confirmation and the SMTP settings appropriate for your project.
+- Enable **Google** and enter the OAuth Client ID and Client Secret from Google Cloud Console.
+
+In **Authentication → URL Configuration**, set the Site URL to:
+
+`https://kirillovec.github.io/my-day/`
+
+Add these Redirect URLs:
+
+- `https://kirillovec.github.io/my-day/`
+- `http://localhost:5173/` (local Vite development)
+
+Google OAuth in the browser requires the matching authorized redirect URI shown by Supabase's Google provider settings to be added in Google Cloud Console. Packaged Android and Windows OAuth deep-link return flows are not yet implemented or verified; email/password and Google should not be advertised as tested in those packages until that is completed.
+
+### App behavior and safety
+
+- Email sign-in and registration are separate actions; registration may require email confirmation.
+- The first login checks for existing local and cloud data and asks which copy to keep if both contain data.
+- Use **Save to cloud** or **Load from cloud** to manually choose the direction.
+- Shared spaces are optional; use **Create shared space** and send the generated code to another authenticated user.
+- Realtime updates prompt before replacing local changes. Keep a JSON export before the first sync or when switching devices.
 
 ## Notes
 
