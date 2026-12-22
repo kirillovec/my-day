@@ -16,16 +16,20 @@ create table if not exists public.shared_space_members (
 );
 alter table public.shared_spaces enable row level security;
 alter table public.shared_space_members enable row level security;
+create or replace function public.is_my_day_space_member(p_space_id uuid)
+returns boolean language sql stable security definer set search_path=public,auth
+as $ select exists(select 1 from public.shared_space_members m where m.space_id=p_space_id and m.user_id=(select auth.uid())); $;
+grant execute on function public.is_my_day_space_member(uuid) to authenticated;
 drop policy if exists "Members can read shared spaces" on public.shared_spaces;
 create policy "Members can read shared spaces" on public.shared_spaces for select to authenticated
-using (exists(select 1 from public.shared_space_members m where m.space_id=id and m.user_id=(select auth.uid())));
+using (public.is_my_day_space_member(id));
 drop policy if exists "Members can update shared spaces" on public.shared_spaces;
 create policy "Members can update shared spaces" on public.shared_spaces for update to authenticated
 using (exists(select 1 from public.shared_space_members m where m.space_id=id and m.user_id=(select auth.uid())))
 with check (exists(select 1 from public.shared_space_members m where m.space_id=id and m.user_id=(select auth.uid())));
 drop policy if exists "Users can read memberships in their spaces" on public.shared_space_members;
 create policy "Users can read memberships in their spaces" on public.shared_space_members for select to authenticated
-using (exists(select 1 from public.shared_space_members mine where mine.space_id=space_id and mine.user_id=(select auth.uid())));
+using (public.is_my_day_space_member(space_id));
 create or replace function public.create_my_day_space()
 returns table(space_id uuid, invite_code text)
 language plpgsql security definer set search_path=public,auth
