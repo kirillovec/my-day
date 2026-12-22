@@ -1,3 +1,4 @@
+import { cloudConfigured, cloudSession, cloudSignIn, cloudSignUp, cloudSignInGoogle, cloudSignOut, cloudLoad, cloudSave, cloudSubscribe, onAuthChange } from "./cloud.js";
 const $=id=>document.getElementById(id);
 const KEY='my-day-data-v2';
 const OVERRIDE_KEY='my-day-override';
@@ -55,7 +56,7 @@ function localDateISO(date){return date.getFullYear()+'-'+String(date.getMonth()
 function today(){return localDateISO(getNow())}
 let state={tasks:[],goals:[],notes:''};try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 let month=new Date();let selectedDate=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-updated',String(Date.now()));render();scheduleCloudSave()}
 function saveAlarms(){localStorage.setItem(ALARMS_KEY,JSON.stringify(alarms));renderAlarms()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]))}
 function applyTheme(){if(theme==='dark')document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');$('themeBtn').textContent=theme==='dark'?'☀️':'🌙';localStorage.setItem(THEME_KEY,theme)}
@@ -124,7 +125,7 @@ $('taskForm').onsubmit=e=>{e.preventDefault();const title=$('taskInput').value.t
 $('goalForm').onsubmit=e=>{e.preventDefault();const title=$('goalInput').value.trim();if(!title)return;state.goals.push({id:crypto.randomUUID(),title,date:$('goalDate').value,done:false});$('goalInput').value='';$('goalDate').value='';save()};
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.check){const task=state.tasks.find(x=>x.id===d.check);if(task){task.done=e.target.checked;save()}}if(d.goal){const g=state.goals.find(x=>x.id===d.goal);if(g){g.done=e.target.checked;save()}}});
 document.addEventListener('click',e=>{const d=e.target.dataset;if(d.del){state.tasks=state.tasks.filter(x=>x.id!==d.del);save()}if(d.gdel){state.goals=state.goals.filter(x=>x.id!==d.gdel);save()}if(d.adel){alarms=alarms.filter(x=>x.id!==d.adel);saveAlarms()}if(d.prem){if(people.myId===people.ownerId){people.members=people.members.filter(m=>m.id!==d.prem);savePeople()}}const dayEl=e.target.closest('[data-date]');if(dayEl){selectedDate=dayEl.dataset.date;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='today'));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='today'));render()}});
-$('notesArea').oninput=e=>{state.notes=e.target.value;localStorage.setItem(KEY,JSON.stringify(state))};
+$('notesArea').oninput=e=>{state.notes=e.target.value;localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-updated',String(Date.now()));scheduleCloudSave()};
 safeOn('prevMonth','onclick',()=>{month.setMonth(month.getMonth()-1);renderCalendar()});safeOn('nextMonth','onclick',()=>{month.setMonth(month.getMonth()+1);renderCalendar()});
 safeOn('monthPicker','onchange',e=>{month=new Date(month.getFullYear(),Number(e.target.value),1);renderCalendar()});safeOn('yearPicker','onchange',e=>{month=new Date(Number(e.target.value),month.getMonth(),1);renderCalendar()});
 safeOn('themeBtn','onclick',()=>{theme=theme==='dark'?'light':'dark';applyTheme()});
@@ -160,5 +161,69 @@ safeOn('importFile','onchange',async e=>{try{const x=JSON.parse(await e.target.f
 
 (function ensureRecurring(){const todayStr=today();state.tasks.filter(task=>task.repeat&&task.date<todayStr).forEach(task=>{const exists=state.tasks.some(x=>x.title===task.title&&x.date===todayStr&&x.repeat===task.repeat);if(!exists){const sameWeekday=new Date(task.date+'T12:00:00').getDay()===new Date(todayStr+'T12:00:00').getDay();if(task.repeat==='daily'||(task.repeat==='weekly'&&sameWeekday)){state.tasks.push({...task,id:crypto.randomUUID(),date:todayStr,done:false})}}})})();
 
-try{ensurePeople();applyTheme();applyI18n();updateLiveClock();setInterval(updateLiveClock,1000);loadWeather();updatePomo();updateSw();updateCd();render()}catch(e){console.error('init',e)}
+
+let authSession=null,cloudChannelCleanup=null,cloudSaveTimer=null,cloudApplyingRemote=false,cloudInitialised=false;
+function authMessage(message,isError=false){const el=$('authStatus');if(el){el.textContent=message;el.style.color=isError?'#b91c1c':''}}
+function renderAuth(){
+ const signed=!!authSession;
+ $('authSignedOut')?.classList.toggle('hidden',signed);
+ $('authSignedIn')?.classList.toggle('hidden',!signed);
+ if($('authUser'))$('authUser').textContent=authSession?.user?.email||authSession?.user?.user_metadata?.name||'Аккаунт';
+ if($('authStatus')&&!signed)authMessage(cloudConfigured()?'Войдите, чтобы включить облачное хранение.':'Не заданы параметры Supabase.',!cloudConfigured());
+}
+function scheduleCloudSave(){
+ if(!authSession||!cloudInitialised||cloudApplyingRemote)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{try{await cloudSave(authSession,state);authMessage('Синхронизировано · '+new Date().toLocaleTimeString())}catch(e){authMessage('Ошибка синхронизации: '+(e.message||e),true)}},900);
+}
+async function applyCloudPayload(payload){
+ if(!payload||typeof payload!=='object')return;
+ cloudApplyingRemote=true;
+ state={tasks:Array.isArray(payload.tasks)?payload.tasks:[],goals:Array.isArray(payload.goals)?payload.goals:[],notes:typeof payload.notes==='string'?payload.notes:''};
+ localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-updated',String(Date.now()));render();
+ cloudApplyingRemote=false;
+}
+async function activateCloudSession(session){
+ authSession=session;cloudInitialised=false;renderAuth();
+ if(cloudChannelCleanup){cloudChannelCleanup();cloudChannelCleanup=null}
+ if(!session){cloudInitialised=false;authMessage('Вы вышли из аккаунта. Локальные данные сохранены на этом устройстве.');return}
+ authMessage('Подключение к облаку…');
+ try{
+  const remote=await cloudLoad(session);
+  const localRaw=localStorage.getItem(KEY);const localHasData=!!localRaw&&(()=>{try{const x=JSON.parse(localRaw);return (x.tasks?.length||x.goals?.length||x.notes)}catch{return false}})();
+  const remoteHasData=!!remote?.payload&&(remote.payload.tasks?.length||remote.payload.goals?.length||remote.payload.notes);
+  if(remoteHasData&&localHasData){
+    const chooseCloud=confirm('В облаке уже есть данные. Нажмите ОК, чтобы загрузить их на это устройство. Нажмите Отмена, чтобы сохранить текущие данные устройства в облако.');
+    if(chooseCloud)await applyCloudPayload(remote.payload);
+    else await cloudSave(session,state);
+  }else if(remoteHasData){await applyCloudPayload(remote.payload)}
+  else if(localHasData){await cloudSave(session,state)}
+  else {await cloudSave(session,state)}
+  cloudInitialised=true;
+  cloudChannelCleanup=await cloudSubscribe(session,async event=>{
+    if(!cloudInitialised||cloudApplyingRemote||!event?.new?.payload)return;
+    const remoteTime=Date.parse(event.new.updated_at||'')||0;
+    const localTime=Number(localStorage.getItem(KEY+'-updated')||0);
+    if(remoteTime>localTime){
+      const accept=confirm('Обнаружены изменения с другого устройства. Загрузить их сейчас?');
+      if(accept)await applyCloudPayload(event.new.payload);
+    }
+  });
+  authMessage('Облако подключено · '+(session.user.email||'Google аккаунт'));
+ }catch(e){authMessage('Не удалось подключить облако: '+(e.message||e),true)}
+}
+async function initCloudAuth(){
+ renderAuth();
+ if(!cloudConfigured()){authMessage('Supabase не настроен: проверьте URL и publishable key.',true);return}
+ try{const session=await cloudSession();await activateCloudSession(session)}catch(e){authMessage('Ошибка Supabase: '+(e.message||e),true)}
+ onAuthChange((session,error)=>{if(error){authMessage('Ошибка авторизации: '+(error.message||error),true);return}if(session?.user?.id!==authSession?.user?.id)activateCloudSession(session)});
+}
+safeOn('emailLoginBtn','onclick',async()=>{try{authMessage('Вход…');await cloudSignIn($('authEmail').value.trim(),$('authPassword').value)}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('emailRegisterBtn','onclick',async()=>{try{authMessage('Создание аккаунта…');const session=await cloudSignUp($('authEmail').value.trim(),$('authPassword').value);if(!session)authMessage('Проверьте почту и подтвердите регистрацию, затем войдите.')}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('googleLoginBtn','onclick',async()=>{try{authMessage('Переход к Google…');await cloudSignInGoogle()}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('logoutBtn','onclick',async()=>{try{await cloudSignOut();await activateCloudSession(null)}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('cloudUploadBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');await cloudSave(authSession,state);authMessage('Данные устройства отправлены в облако.')}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('cloudDownloadBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');if(!confirm('Заменить текущие данные данными из облака?'))return;const remote=await cloudLoad(authSession);if(remote)await applyCloudPayload(remote.payload);authMessage(remote?'Данные загружены из облака.':'В облаке пока нет сохранённых данных.')}catch(e){authMessage(e.message||String(e),true)}});
+
+try{ensurePeople();applyTheme();applyI18n();updateLiveClock();setInterval(updateLiveClock,1000);loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
