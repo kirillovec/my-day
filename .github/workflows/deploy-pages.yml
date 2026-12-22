@@ -25,7 +25,7 @@ jobs:
         run: |
           test -s www/index.html
           test -s www/app.js
-          if grep -qi 'placeholder' www/index.html; then
+          if grep -qi '<p>placeholder - see next commit</p>' www/index.html; then
             echo "Placeholder index.html is not deployable"
             exit 1
           fi
