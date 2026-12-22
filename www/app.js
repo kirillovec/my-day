@@ -202,7 +202,8 @@ async function activateCloudSession(session){
   cloudInitialised=true;
   cloudChannelCleanup=await cloudSubscribe(session,async event=>{
     if(!cloudInitialised||cloudApplyingRemote||!event?.new?.payload)return;
-    if(JSON.stringify(event.new.payload)===JSON.stringify(state))return;\n    const remoteTime=Date.parse(event.new.updated_at||'')||0;
+    if(JSON.stringify(event.new.payload)===JSON.stringify(state))return;
+    const remoteTime=Date.parse(event.new.updated_at||'')||0;
     const localTime=Number(localStorage.getItem(KEY+'-updated')||0);
     if(remoteTime>localTime){
       const accept=confirm('Обнаружены изменения с другого устройства. Загрузить их сейчас?');
