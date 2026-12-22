@@ -55,8 +55,10 @@ begin
  on conflict(space_id,user_id) do nothing;
  return query select found_id,found_code;
 end; $$;
-revoke all on function public.create_my_day_space() from public,anon;\ngrant execute on function public.create_my_day_space() to authenticated;
-revoke all on function public.join_my_day_space(text) from public,anon;\ngrant execute on function public.join_my_day_space(text) to authenticated;
+revoke all on function public.create_my_day_space() from public,anon;
+grant execute on function public.create_my_day_space() to authenticated;
+revoke all on function public.join_my_day_space(text) from public,anon;
+grant execute on function public.join_my_day_space(text) to authenticated;
 grant select,update on public.shared_spaces to authenticated;
 grant select on public.shared_space_members to authenticated;
 do $$ begin
