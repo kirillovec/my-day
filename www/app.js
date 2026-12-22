@@ -1,4 +1,4 @@
-import { cloudConfigured, cloudSession, cloudSignIn, cloudSignUp, cloudSignInGoogle, cloudSignOut, cloudLoad, cloudSave, cloudSubscribe, onAuthChange } from "./cloud.js";
+import { cloudConfigured, cloudSession, cloudSignIn, cloudSignUp, cloudSignInGoogle, cloudSignOut, cloudLoad, cloudSave, cloudSubscribe, cloudCreateSpace, cloudJoinSpace, cloudLoadSpace, cloudSaveSpace, cloudSubscribeSpace, onAuthChange } from "./cloud.js";
 const $=id=>document.getElementById(id);
 const KEY='my-day-data-v2';
 const OVERRIDE_KEY='my-day-override';
@@ -162,7 +162,7 @@ safeOn('importFile','onchange',async e=>{try{const x=JSON.parse(await e.target.f
 (function ensureRecurring(){const todayStr=today();state.tasks.filter(task=>task.repeat&&task.date<todayStr).forEach(task=>{const exists=state.tasks.some(x=>x.title===task.title&&x.date===todayStr&&x.repeat===task.repeat);if(!exists){const sameWeekday=new Date(task.date+'T12:00:00').getDay()===new Date(todayStr+'T12:00:00').getDay();if(task.repeat==='daily'||(task.repeat==='weekly'&&sameWeekday)){state.tasks.push({...task,id:crypto.randomUUID(),date:todayStr,done:false})}}})})();
 
 
-let authSession=null,cloudChannelCleanup=null,cloudSaveTimer=null,cloudApplyingRemote=false,cloudInitialised=false;
+let authSession=null,cloudChannelCleanup=null,cloudSaveTimer=null,cloudApplyingRemote=false,cloudInitialised=false,activeSpaceId=null,activeSpaceCode='';
 function authMessage(message,isError=false){const el=$('authStatus');if(el){el.textContent=message;el.style.color=isError?'#b91c1c':''}}
 function renderAuth(){
  const signed=!!authSession;
@@ -174,7 +174,7 @@ function renderAuth(){
 function scheduleCloudSave(){
  if(!authSession||!cloudInitialised||cloudApplyingRemote)return;
  clearTimeout(cloudSaveTimer);
- cloudSaveTimer=setTimeout(async()=>{try{await cloudSave(authSession,state);authMessage('Синхронизировано · '+new Date().toLocaleTimeString())}catch(e){authMessage('Ошибка синхронизации: '+(e.message||e),true)}},900);
+ cloudSaveTimer=setTimeout(async()=>{try{if(activeSpaceId)await cloudSaveSpace(activeSpaceId,state);else await cloudSave(authSession,state);authMessage((activeSpaceId?'Общее пространство синхронизировано':'Синхронизировано')+' · '+new Date().toLocaleTimeString())}catch(e){authMessage('Ошибка синхронизации: '+(e.message||e),true)}},900);
 }
 async function applyCloudPayload(payload){
  if(!payload||typeof payload!=='object')return;
@@ -202,7 +202,7 @@ async function activateCloudSession(session){
   cloudInitialised=true;
   cloudChannelCleanup=await cloudSubscribe(session,async event=>{
     if(!cloudInitialised||cloudApplyingRemote||!event?.new?.payload)return;
-    const remoteTime=Date.parse(event.new.updated_at||'')||0;
+    if(JSON.stringify(event.new.payload)===JSON.stringify(state))return;\n    const remoteTime=Date.parse(event.new.updated_at||'')||0;
     const localTime=Number(localStorage.getItem(KEY+'-updated')||0);
     if(remoteTime>localTime){
       const accept=confirm('Обнаружены изменения с другого устройства. Загрузить их сейчас?');
@@ -224,6 +224,9 @@ safeOn('googleLoginBtn','onclick',async()=>{try{authMessage('Переход к G
 safeOn('logoutBtn','onclick',async()=>{try{await cloudSignOut();await activateCloudSession(null)}catch(e){authMessage(e.message||String(e),true)}});
 safeOn('cloudUploadBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');await cloudSave(authSession,state);authMessage('Данные устройства отправлены в облако.')}catch(e){authMessage(e.message||String(e),true)}});
 safeOn('cloudDownloadBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');if(!confirm('Заменить текущие данные данными из облака?'))return;const remote=await cloudLoad(authSession);if(remote)await applyCloudPayload(remote.payload);authMessage(remote?'Данные загружены из облака.':'В облаке пока нет сохранённых данных.')}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('createSpaceBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');const space=await cloudCreateSpace();if(!space?.space_id)throw new Error('Не удалось создать пространство');if(cloudChannelCleanup)cloudChannelCleanup();activeSpaceId=space.space_id;activeSpaceCode=space.invite_code;$('activeSpaceLabel').textContent='Общее пространство · '+activeSpaceCode;$('spaceInviteCode').textContent=activeSpaceCode;await cloudSaveSpace(activeSpaceId,state);cloudChannelCleanup=await cloudSubscribeSpace(activeSpaceId,event=>{if(!event?.new?.payload||JSON.stringify(event.new.payload)===JSON.stringify(state))return;if(confirm('Участник изменил общее пространство. Загрузить его изменения?'))applyCloudPayload(event.new.payload)});authMessage('Общее пространство создано. Передайте код второму участнику.')}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('joinSpaceBtn','onclick',async()=>{try{if(!authSession)throw new Error('Сначала войдите');const code=$('spaceCodeInput').value.trim().toUpperCase();if(!code)throw new Error('Введите код приглашения');const space=await cloudJoinSpace(code);if(!space?.space_id)throw new Error('Не удалось присоединиться');if(cloudChannelCleanup)cloudChannelCleanup();activeSpaceId=space.space_id;activeSpaceCode=space.invite_code;$('activeSpaceLabel').textContent='Общее пространство · '+activeSpaceCode;$('spaceInviteCode').textContent=activeSpaceCode;const remote=await cloudLoadSpace(activeSpaceId);if(remote?.payload&&confirm('Загрузить общие данные и заменить текущие данные на этом устройстве?'))await applyCloudPayload(remote.payload);else await cloudSaveSpace(activeSpaceId,state);cloudChannelCleanup=await cloudSubscribeSpace(activeSpaceId,event=>{if(!event?.new?.payload||JSON.stringify(event.new.payload)===JSON.stringify(state))return;if(confirm('Участник изменил общее пространство. Загрузить его изменения?'))applyCloudPayload(event.new.payload)});authMessage('Вы подключены к общему пространству.')}catch(e){authMessage(e.message||String(e),true)}});
+safeOn('leaveSpaceBtn','onclick',()=>{if(cloudChannelCleanup){cloudChannelCleanup();cloudChannelCleanup=null}activeSpaceId=null;activeSpaceCode='';$('activeSpaceLabel').textContent='Личное пространство';authMessage('Вы вернулись к личной синхронизации.')});
 
 try{ensurePeople();applyTheme();applyI18n();updateLiveClock();setInterval(updateLiveClock,1000);loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
