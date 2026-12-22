@@ -106,6 +106,8 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
 @media(max-width:700px){.form{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}.clock-block{position:static;transform:none;order:3;width:100%;justify-content:center;margin-top:8px}.top{flex-wrap:wrap}}
 
 .cloud-panel{margin-top:16px}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.auth-actions button{flex:1;min-width:145px}.cloud-panel .field{margin:10px 0}.cloud-panel #authStatus{margin:12px 0 0}
+
+.cloud-panel{margin-top:16px}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.auth-actions button{flex:1;min-width:145px}.cloud-panel .field{margin:10px 0}.cloud-panel #authStatus{margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -147,7 +149,7 @@ button.ghost{border:1px solid var(--line);background:transparent;color:var(--ink
   <div class="field"><label for="authPassword">Пароль (не менее 6 символов)</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Пароль"></div>
   <div class="auth-actions"><button class="primary" id="emailLoginBtn" type="button">Войти по почте</button><button class="ghost" id="emailRegisterBtn" type="button">Создать аккаунт</button><button class="ghost" id="googleLoginBtn" type="button">Продолжить с Google</button></div>
  </div>
- <div id="authSignedIn" class="hidden"><div class="muted">Вы вошли как <strong id="authUser"></strong></div><div class="auth-actions"><button class="primary" id="cloudUploadBtn" type="button">Сохранить в облако</button><button class="ghost" id="cloudDownloadBtn" type="button">Загрузить из облака</button><button class="ghost" id="logoutBtn" type="button">Выйти</button></div></div>
+ <div id="authSignedIn" class="hidden"><div class="muted">Вы вошли как <strong id="authUser"></strong></div><div class="auth-actions"><button class="primary" id="cloudUploadBtn" type="button">Сохранить в облако</button><button class="ghost" id="cloudDownloadBtn" type="button">Загрузить из облака</button><button class="ghost" id="logoutBtn" type="button">Выйти</button></div><div class="field" style="margin-top:14px"><strong>Совместная работа</strong><p class="muted">Создайте общее пространство или введите код участника. Изменения будут доступны всем участникам после синхронизации.</p><div class="auth-actions"><button class="primary" id="createSpaceBtn" type="button">Создать общее пространство</button><button class="ghost" id="leaveSpaceBtn" type="button">Личное пространство</button></div><div class="muted" id="activeSpaceLabel">Личное пространство</div><div class="invite-box"><span class="invite-code" id="spaceInviteCode">—</span><button class="ghost" type="button" id="copySpaceCodeBtn">Копировать код</button></div><div class="invite-box"><input id="spaceCodeInput" placeholder="Код приглашения" maxlength="10"><button class="primary" id="joinSpaceBtn" type="button">Присоединиться</button></div></div></div>
  <p id="authStatus" class="muted" role="status" aria-live="polite">Проверка подключения…</p>
 </section>
 
