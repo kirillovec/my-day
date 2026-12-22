@@ -29,7 +29,7 @@ jobs:
             echo "Placeholder index.html is not deployable"
             exit 1
           fi
-          node --check www/app.js
+          node --input-type=module --check < www/app.js
           grep -q 'app.js' www/index.html
           echo "My Day entry point and JavaScript syntax are valid"
 
