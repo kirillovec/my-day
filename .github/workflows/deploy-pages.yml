@@ -21,14 +21,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate application files
+        run: |
+          test -s www/index.html
+          test -s www/app.js
+          if grep -qi 'placeholder' www/index.html; then
+            echo "Placeholder index.html is not deployable"
+            exit 1
+          fi
+          node --check www/app.js
+          grep -q 'app.js' www/index.html
+          echo "My Day entry point and JavaScript syntax are valid"
+
       - name: Prepare static site
         run: |
           mkdir -p site
           cp -R www/. site/
-          # Ensure relative paths work under /my-day/
-          if [ -f site/index.html ]; then
-            echo "Static My Day site prepared"
-          fi
+          test -s site/index.html
+          test -s site/app.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
