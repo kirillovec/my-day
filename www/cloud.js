@@ -23,3 +23,9 @@ export async function cloudSubscribe(session,callback){
   return ()=>c.removeChannel(channel);
 }
 export function onAuthChange(cb){let subscription;getClient().then(c=>{const result=c.auth.onAuthStateChange((_event,session)=>cb(session));subscription=result.data.subscription}).catch(error=>cb(null,error));return()=>subscription?.unsubscribe()}
+
+export async function cloudCreateSpace(){const {data,error}=await (await getClient()).rpc("create_my_day_space");if(error)throw error;return data?.[0]||null}
+export async function cloudJoinSpace(code){const {data,error}=await (await getClient()).rpc("join_my_day_space",{p_invite_code:code});if(error)throw error;return data?.[0]||null}
+export async function cloudLoadSpace(spaceId){const {data,error}=await (await getClient()).from("shared_spaces").select("payload,updated_at,invite_code").eq("id",spaceId).single();if(error)throw error;return data}
+export async function cloudSaveSpace(spaceId,payload){const {error}=await (await getClient()).from("shared_spaces").update({payload,updated_at:new Date().toISOString()}).eq("id",spaceId);if(error)throw error}
+export async function cloudSubscribeSpace(spaceId,callback){const c=await getClient();const channel=c.channel("my-day-space-"+spaceId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"shared_spaces",filter:"id=eq."+spaceId},callback).subscribe();return()=>c.removeChannel(channel)}
