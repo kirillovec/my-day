@@ -1,11 +1,15 @@
 {
-  "name": "My Day — ежедневник",
+  "name": "My Day — умный ежедневник",
   "short_name": "My Day",
-  "lang": "ru",
-  "start_url": "./",
+  "description": "Личный ежедневник: задачи, цели, заметки и фокус",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#172b45",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "orientation": "portrait-primary",
+  "background_color": "#f6f1ea",
+  "theme_color": "#1a1410",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }
