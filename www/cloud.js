@@ -143,3 +143,64 @@ export function onAuthChange(cb) {
     })
     .catch(() => {});
 }
+
+
+export async function cloudSubscribe(session, onChange) {
+  const c = await getClient();
+  const channel = c.channel("my-day-user-data-" + session.user.id)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "user_data",
+      filter: "user_id=eq." + session.user.id
+    }, payload => onChange(payload))
+    .subscribe();
+  return () => c.removeChannel(channel);
+}
+
+export async function cloudCreateSpace() {
+  const c = await getClient();
+  const { data, error } = await c.rpc("create_my_day_space");
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? { space_id: row.space_id, invite_code: row.invite_code } : null;
+}
+
+export async function cloudJoinSpace(inviteCode) {
+  const c = await getClient();
+  const { data, error } = await c.rpc("join_my_day_space", { p_invite_code: inviteCode });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? { space_id: row.space_id, invite_code: row.invite_code } : null;
+}
+
+export async function cloudLoadSpace(spaceId) {
+  const { data, error } = await (await getClient())
+    .from("shared_spaces")
+    .select("payload, updated_at")
+    .eq("id", spaceId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? { payload: data.payload, updatedAt: data.updated_at } : null;
+}
+
+export async function cloudSaveSpace(spaceId, payload) {
+  const { error } = await (await getClient())
+    .from("shared_spaces")
+    .update({ payload, updated_at: new Date().toISOString() })
+    .eq("id", spaceId);
+  if (error) throw error;
+}
+
+export async function cloudSubscribeSpace(spaceId, onChange) {
+  const c = await getClient();
+  const channel = c.channel("my-day-space-" + spaceId)
+    .on("postgres_changes", {
+      event: "UPDATE",
+      schema: "public",
+      table: "shared_spaces",
+      filter: "id=eq." + spaceId
+    }, payload => onChange(payload))
+    .subscribe();
+  return () => c.removeChannel(channel);
+}
