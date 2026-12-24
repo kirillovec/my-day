@@ -17,8 +17,20 @@ create table if not exists public.shared_space_members (
 alter table public.shared_spaces enable row level security;
 alter table public.shared_space_members enable row level security;
 create or replace function public.is_my_day_space_member(p_space_id uuid)
-returns boolean language sql stable security definer set search_path=public,auth
-as $ select exists(select 1 from public.shared_space_members m where m.space_id=p_space_id and m.user_id=(select auth.uid())); $;
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth
+as $
+  select exists (
+    select 1
+    from public.shared_space_members m
+    where m.space_id = p_space_id
+      and m.user_id = (select auth.uid())
+  );
+$;
+revoke all on function public.is_my_day_space_member(uuid) from public, anon;
 grant execute on function public.is_my_day_space_member(uuid) to authenticated;
 drop policy if exists "Members can read shared spaces" on public.shared_spaces;
 create policy "Members can read shared spaces" on public.shared_spaces for select to authenticated
