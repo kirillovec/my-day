@@ -3,10 +3,15 @@ name: Build My Day Android APK and Windows installer
 concurrency:
   group: my-day-platform-builds
   cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
+
+permissions:
+  contents: write
+
 jobs:
   android:
     name: Build Android APK
@@ -30,17 +35,30 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Sync web app
+      - name: Sync web app and native plugins
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Prepare public APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk My-Day.apk
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: my-day-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: My-Day.apk
           if-no-files-found: error
+          retention-days: 30
+      - name: Publish APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: my-day-build-${{ github.run_number }}
+          name: My Day Android build ${{ github.run_number }}
+          body: |
+            Installable Android debug-signed APK built from the main branch.
+            This build is intended for direct testing; it is not a Play Store production-signed release.
+          files: My-Day.apk
+          make_latest: true
   windows:
     name: Build Windows installer
     runs-on: windows-latest
