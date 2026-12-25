@@ -120,6 +120,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   <section id="calendar" class="view">
     <div class="panel">
       <div class="panel-head"><button class="nav-arrow" id="prevMonth" type="button" aria-label="Предыдущий месяц">‹</button><div class="calendar-nav"><select id="monthPicker" aria-label="Месяц"></select><select id="yearPicker" aria-label="Год"></select></div><button class="nav-arrow" id="nextMonth" type="button" aria-label="Следующий месяц">›</button></div>
+      <p class="muted" id="calendarHint" style="margin:0 0 12px">Выберите день, чтобы посмотреть или добавить записи.</p>
       <div class="grid" id="calendarGrid" aria-label="Календарь месяца"></div>
       <div class="panel-head" style="margin-top:16px"><span class="pill" id="calTitle"></span><span class="pill" id="calWeekNum"></span><button class="ghost" id="calTodayBtn" type="button">Сегодня</button></div>
     </div>
@@ -187,6 +188,6 @@ import { LOGO_DATA } from "./logo-data.js";
 const img = document.getElementById("brandLogoImg");
 if (img && LOGO_DATA) img.src = LOGO_DATA;
 </script>
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
