@@ -1,6 +1,6 @@
 # My Day — Supabase setup
 
-The web and Android builds use the Supabase project already configured in `www/supabase-config.js`. Never place a Supabase service-role key in the client application.
+The web and Android builds use the Supabase project already configured in `www/supabase-config.js`. Android builds bundle the Capacitor plugins with Vite before syncing the native project. Never place a Supabase service-role key in the client application.
 
 ## Database and photo storage
 
@@ -27,7 +27,7 @@ The Supabase OAuth callback to register in Google Cloud is:
 Add these redirect URLs to the Supabase Auth URL configuration:
 
 - `https://kirillovec.github.io/my-day/`
-- `com.myday.planner://auth/callback`
+- `com.myday.planner://auth/callback` (required for Android OAuth and email-confirmation callbacks)
 
 For the Android app, Google sign-in opens the system browser and returns through the Capacitor deep-link scheme. The custom scheme must remain `com.myday.planner`, matching the Capacitor app ID.
 
