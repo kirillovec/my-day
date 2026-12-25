@@ -40,6 +40,23 @@ async function getClient() {
   return client;
 }
 
+async function readLocalAttachment(id) {
+  if (!id || !globalThis.indexedDB) return null;
+  const db = await new Promise((resolve, reject) => {
+    const req = indexedDB.open("my-day-attachments", 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("files")) req.result.createObjectStore("files"); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const value = await new Promise((resolve, reject) => {
+    const tx = db.transaction("files", "readonly"), req = tx.objectStore("files").get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+  db.close();
+  return value;
+}
+
 async function preparePayload(payload, folder) {
   const copy = JSON.parse(JSON.stringify(payload || {}));
   const c = await getClient();
@@ -58,6 +75,28 @@ async function preparePayload(payload, folder) {
       }
     }
   }
+  const visit = async value => {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) { for (const item of value) await visit(item); return; }
+    if (value.localId && value.id && !value.storagePath) {
+      try {
+        const blob = await readLocalAttachment(value.localId);
+        if (!blob) throw new Error("Local attachment is missing");
+        const safeName = String(value.name || "file").replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 100) || "file";
+        const path = folder + "/attachments/" + value.id + "-" + safeName;
+        const { error } = await c.storage.from("my-day-photos").upload(path, blob, { contentType: value.type || "application/octet-stream", upsert: true });
+        if (error) throw error;
+        value.storagePath = path;
+        delete value.localId;
+      } catch (error) {
+        console.warn("Attachment cloud upload unavailable; keeping local copy", error);
+      }
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== "dataUrl" && child && typeof child === "object") await visit(child);
+    }
+  };
+  await visit(copy);
   return copy;
 }
 
@@ -65,15 +104,23 @@ async function hydratePayload(payload) {
   if (!payload || typeof payload !== "object") return payload;
   const copy = JSON.parse(JSON.stringify(payload));
   const c = await getClient();
-  for (const entry of Object.values(copy.journal || {})) {
-    for (const photo of entry.photos || []) {
-      if (!photo.storagePath) continue;
+  const visit = async value => {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) { for (const item of value) await visit(item); return; }
+    if (value.storagePath) {
       try {
-        const { data, error } = await c.storage.from("my-day-photos").createSignedUrl(photo.storagePath, 604800);
-        if (!error && data?.signedUrl) photo.dataUrl = data.signedUrl;
-      } catch (error) { console.warn("Photo download unavailable", error); }
+        const { data, error } = await c.storage.from("my-day-photos").createSignedUrl(value.storagePath, 604800);
+        if (!error && data?.signedUrl) {
+          if (Object.prototype.hasOwnProperty.call(value, "dataUrl")) value.dataUrl = data.signedUrl;
+          else value.url = data.signedUrl;
+        }
+      } catch (error) { console.warn("Attachment download unavailable", error); }
     }
-  }
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== "dataUrl" && child && typeof child === "object") await visit(child);
+    }
+  };
+  await visit(copy);
   return copy;
 }
 
