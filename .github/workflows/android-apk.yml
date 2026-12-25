@@ -1,8 +1,4 @@
-name: Build My Day Android APK and Windows installer
-
-concurrency:
-  group: my-day-platform-builds
-  cancel-in-progress: true
+name: Build My Day Android APK
 
 on:
   workflow_dispatch:
@@ -35,8 +31,6 @@ jobs:
         run: npm install
       - name: Build bundled web app
         run: npm run build
-      - name: Build bundled web app
-        run: npm run build
       - name: Add Android platform
         run: npx cap add android
       - name: Sync web app and native plugins
@@ -63,21 +57,3 @@ jobs:
             This build is intended for direct testing; it is not a Play Store production-signed release.
           files: My-Day.apk
           make_latest: true
-  windows:
-    name: Build Windows installer
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Build Windows installer
-        run: npm run desktop:dist
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: my-day-windows-installer
-          path: release/*.exe
-          if-no-files-found: error
