@@ -40,6 +40,43 @@ async function getClient() {
   return client;
 }
 
+async function preparePayload(payload, folder) {
+  const copy = JSON.parse(JSON.stringify(payload || {}));
+  const c = await getClient();
+  for (const entry of Object.values(copy.journal || {})) {
+    for (const photo of entry.photos || []) {
+      if (!photo.dataUrl || !photo.dataUrl.startsWith("data:image/")) continue;
+      try {
+        const blob = await fetch(photo.dataUrl).then(response => response.blob());
+        const path = folder + "/" + photo.id + ".jpg";
+        const { error } = await c.storage.from("my-day-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        if (error) throw error;
+        photo.storagePath = path;
+        delete photo.dataUrl;
+      } catch (error) {
+        console.warn("Photo cloud upload unavailable; keeping compressed local image", error);
+      }
+    }
+  }
+  return copy;
+}
+
+async function hydratePayload(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  const copy = JSON.parse(JSON.stringify(payload));
+  const c = await getClient();
+  for (const entry of Object.values(copy.journal || {})) {
+    for (const photo of entry.photos || []) {
+      if (!photo.storagePath) continue;
+      try {
+        const { data, error } = await c.storage.from("my-day-photos").createSignedUrl(photo.storagePath, 604800);
+        if (!error && data?.signedUrl) photo.dataUrl = data.signedUrl;
+      } catch (error) { console.warn("Photo download unavailable", error); }
+    }
+  }
+  return copy;
+}
+
 export async function cloudSession() {
   const c = await getClient();
   try {
@@ -151,16 +188,17 @@ export async function cloudLoad(session) {
     .eq("user_id", session.user.id)
     .maybeSingle();
   if (error) throw error;
-  return data ? { payload: data.payload, updatedAt: data.updated_at } : null;
+  return data ? { payload: await hydratePayload(data.payload), updatedAt: data.updated_at } : null;
 }
 
 export async function cloudSave(session, payload) {
+  const storedPayload = await preparePayload(payload, session.user.id);
   const { error } = await (await getClient())
     .from("user_data")
     .upsert(
       {
         user_id: session.user.id,
-        payload,
+        payload: storedPayload,
         updated_at: new Date().toISOString()
       },
       { onConflict: "user_id" }
@@ -185,7 +223,7 @@ export async function cloudSubscribe(session, onChange) {
       schema: "public",
       table: "user_data",
       filter: "user_id=eq." + session.user.id
-    }, payload => onChange(payload))
+    }, async payload => { try { const hydrated = await hydratePayload(payload.new?.payload); onChange({ ...payload, new: { ...payload.new, payload: hydrated } }); } catch { onChange(payload); } })
     .subscribe();
   return () => c.removeChannel(channel);
 }
@@ -213,13 +251,14 @@ export async function cloudLoadSpace(spaceId) {
     .eq("id", spaceId)
     .maybeSingle();
   if (error) throw error;
-  return data ? { payload: data.payload, updatedAt: data.updated_at } : null;
+  return data ? { payload: await hydratePayload(data.payload), updatedAt: data.updated_at } : null;
 }
 
 export async function cloudSaveSpace(spaceId, payload) {
+  const storedPayload = await preparePayload(payload, "spaces/" + spaceId);
   const { error } = await (await getClient())
     .from("shared_spaces")
-    .update({ payload, updated_at: new Date().toISOString() })
+    .update({ payload: storedPayload, updated_at: new Date().toISOString() })
     .eq("id", spaceId);
   if (error) throw error;
 }
@@ -232,7 +271,7 @@ export async function cloudSubscribeSpace(spaceId, onChange) {
       schema: "public",
       table: "shared_spaces",
       filter: "id=eq." + spaceId
-    }, payload => onChange(payload))
+    }, async payload => { try { const hydrated = await hydratePayload(payload.new?.payload); onChange({ ...payload, new: { ...payload.new, payload: hydrated } }); } catch { onChange(payload); } })
     .subscribe();
   return () => c.removeChannel(channel);
 }
