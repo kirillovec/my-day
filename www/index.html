@@ -13,8 +13,8 @@
 [data-theme=dark]{--primary:#f08a4b;--primary-dark:#fb923c;--primary-soft:rgba(240,138,75,.16);--accent:#fbbf24;--bg:#0f0e0d;--bg-elev:#171412;--card:#1c1917;--ink:#faf7f2;--muted:#a8a29e;--line:rgba(250,247,242,.08);--line-strong:rgba(250,247,242,.14);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);--header-grad:linear-gradient(160deg,#1a1612,#0c0a09);--glass:rgba(255,255,255,.06);--glass-border:rgba(255,255,255,.1);--note:#3d3820;--note2:#1a2a20;--note3:#1a2433}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;background-image:radial-gradient(ellipse 80% 50% at 10% -10%,rgba(232,107,42,.09),transparent 55%),radial-gradient(ellipse 60% 40% at 100% 0,rgba(245,158,11,.06),transparent 50%)}button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{background:var(--header-grad);color:#fff;padding:18px 20px 22px;position:relative;overflow:hidden}header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(232,107,42,.25),transparent 40%);pointer-events:none}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em;font-size:14px}.brand-logo{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35);background:#fff}
-.clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2;padding:10px 18px 9px;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em;font-size:14px}.brand-home{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;cursor:pointer;transition:transform .2s,filter .2s}.brand-home:hover{transform:translateY(-1px);filter:brightness(1.12)}.brand-home:focus-visible{outline:3px solid #f59e0b;outline-offset:4px}.brand-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.5);background:#fff}
+.clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:2;width:224px;min-height:108px;padding:12px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
 .digit-clock{display:flex;gap:4px}.digit-box{min-width:28px;height:36px;padding:0 6px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:9px;font-family:var(--mono);font-size:clamp(17px,3vw,22px);font-weight:700;color:#fff}.digit-sep{font-size:20px;font-weight:800;opacity:.85;font-family:var(--mono)}
 .clock-gear,.icon-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;transition:.2s}.icon-btn{border:0;width:40px;height:40px;border-radius:12px}.icon-btn:hover,.clock-gear:hover{background:rgba(255,255,255,.22)}
 .header-actions{display:flex;gap:8px;align-items:center}.hero{position:relative;z-index:1;margin-top:16px}.hero h1{margin:0;font-size:clamp(24px,4.5vw,30px);font-weight:800;letter-spacing:-.03em}.hero p{margin:6px 0 0;color:rgba(255,235,210,.8);font-size:13.5px}
@@ -33,7 +33,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
 .sync-pill{font-size:11px;font-weight:650;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.9)}.sync-pill.off{opacity:.75}
 .modal-overlay{position:fixed;inset:0;background:rgba(15,14,13,.55);backdrop-filter:blur(8px);z-index:100;display:grid;place-items:center;padding:16px}.modal{background:var(--card);border-radius:20px;padding:22px;width:min(440px,100%);box-shadow:var(--shadow-lg);border:1px solid var(--line);max-height:90vh;overflow:auto}.modal h3,.modal h2{margin:0 0 12px;font-size:18px;font-weight:800}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}.field{margin-bottom:12px}.field label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:5px}.hidden{display:none!important}.footer{opacity:.65;text-align:center;font-size:12px;margin-top:24px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dow{text-align:center;font-size:11px;color:var(--muted);font-weight:700}.day{min-height:58px;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:8px 4px;text-align:center;cursor:pointer;font-weight:650}.day:hover{border-color:var(--accent)}.day.today{background:var(--primary);color:#fff}.day.selected{outline:2px solid var(--accent)}.pomodoro{text-align:center;padding:8px 0}.pomo-ring{width:min(200px,70vw);height:min(200px,70vw);margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary) var(--pomo-progress,0%),var(--line) 0);position:relative}.pomo-ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}.pomo-time{position:relative;font-size:40px;font-weight:800;z-index:1;font-variant-numeric:tabular-nums}.pomo-controls,.pomo-presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.tools-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tools-tab{border:1px solid var(--line);background:var(--bg-elev);border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px}.tools-tab.active{background:var(--primary);color:#fff}.tools-panel{display:none}.tools-panel.active{display:block}.timer-display{font-family:var(--mono);font-size:36px;font-weight:800;text-align:center;margin:12px 0}.progress-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--primary));border-radius:99px}.muted{color:var(--muted)}.clock-date{font-size:11.5px;font-weight:600;color:rgba(255,245,230,.9)}.weather-chip{background:rgba(255,255,255,.12);padding:4px 11px;border-radius:999px;font-size:12px}.member-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg-elev)}.member-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}.invite-code{font-family:var(--mono);font-weight:700;letter-spacing:.05em}.nav-arrow{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px;font-weight:700}.calendar-nav{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
+.tools-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tools-tab{border:1px solid var(--line);background:var(--bg-elev);border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px}.tools-tab.active{background:var(--primary);color:#fff}.tools-panel{display:none}.tools-panel.active{display:block}.timer-display{font-family:var(--mono);font-size:36px;font-weight:800;text-align:center;margin:12px 0}.progress-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--primary));border-radius:99px}.muted{color:var(--muted)}.clock-date{font-size:11.5px;font-weight:600;color:rgba(255,245,230,.9)}.clock-zone{font-size:10px;font-weight:750;letter-spacing:.1em;color:rgba(255,220,190,.9);text-transform:uppercase}.weather-chip{background:rgba(255,255,255,.12);padding:4px 11px;border-radius:999px;font-size:12px}.member-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg-elev)}.member-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}.invite-code{font-family:var(--mono);font-weight:700;letter-spacing:.05em}.nav-arrow{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px;font-weight:700}.calendar-nav{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
  .journal-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.journal-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.journal-photo{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg)}.journal-photo img{width:100%;height:100%;object-fit:cover}.journal-photo button{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:50%;width:28px;height:28px}.habit-row{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg-elev)}.habit-row input{width:22px;height:22px}.habit-row .habit-name{flex:1}.task-priority{font-size:11px;border-radius:999px;padding:2px 7px;background:var(--primary-soft);color:var(--primary-dark)}@media(max-width:720px){#taskForm{grid-template-columns:1fr 1fr}.journal-photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* My Day mobile calendar redesign */
@@ -85,13 +85,13 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
 <header>
   <div class="top">
     <div class="brand">
-      <img class="brand-logo" id="brandLogoImg" src="icon.svg" alt="My Day" width="44" height="44">
+      <a class="brand-home" href="./" aria-label="На главную" title="На главную"><img class="brand-logo" id="brandLogoImg" src="icon.svg" alt="My Day" width="46" height="46"></a>
       <span class="brand-text">MY DAY</span>
     </div>
     <div class="clock-block">
       <div class="digit-clock" id="liveTimeDigits" aria-live="polite"></div>
-      <button type="button" class="clock-gear" id="clockGearBtn" title="Clock">⚙️</button>
       <div class="clock-date" id="liveDate"><strong>—</strong></div>
+      <span class="clock-zone">GMT+3 · Москва</span>
       <span class="weather-chip hidden" id="weatherBox">—</span>
     </div>
     <div class="live-time" id="liveTime" hidden>—:—:—</div>
@@ -106,18 +106,11 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
     <h1>Мой день</h1>
     <p>Личный ежедневник · задачи, цели и мысли в одном месте</p>
   </div>
-  <div class="stats-row">
-    <div class="stat-chip"><b id="totalStat">0</b><span>Всего задач</span></div>
-    <div class="stat-chip"><b id="doneStat">0</b><span>Выполнено</span></div>
-    <div class="stat-chip"><b id="rateStat">0%</b><span>Прогресс</span></div>
-  </div>
 </header>
 <main>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today"><span class="tab-ico">☀️</span> Сегодня</button>
     <button class="tab" data-tab="calendar"><span class="tab-ico">📅</span> Календарь</button>
-    <button class="tab" data-tab="focus"><span class="tab-ico">⏱️</span> Фокус</button>
-    <button class="tab" data-tab="goals"><span class="tab-ico">🎯</span> Цели</button>
     <button class="tab" data-tab="notes"><span class="tab-ico">📝</span> Заметки</button>
     <button class="tab" data-tab="stats"><span class="tab-ico">📊</span> Итоги</button>
     <button class="tab" data-tab="habits"><span class="tab-ico">🌱</span> Привычки</button>
@@ -177,6 +170,6 @@ import { LOGO_DATA } from "./logo-data.js";
 const img = document.getElementById("brandLogoImg");
 if (img && LOGO_DATA) img.src = LOGO_DATA;
 </script>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
