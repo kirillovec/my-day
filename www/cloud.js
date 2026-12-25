@@ -104,20 +104,20 @@ async function hydratePayload(payload) {
   if (!payload || typeof payload !== "object") return payload;
   const copy = JSON.parse(JSON.stringify(payload));
   const c = await getClient();
-  const visit = async value => {
+  const visit = async (value, parentKey = "") => {
     if (!value || typeof value !== "object") return;
-    if (Array.isArray(value)) { for (const item of value) await visit(item); return; }
+    if (Array.isArray(value)) { for (const item of value) await visit(item, parentKey); return; }
     if (value.storagePath) {
       try {
         const { data, error } = await c.storage.from("my-day-photos").createSignedUrl(value.storagePath, 604800);
         if (!error && data?.signedUrl) {
-          if (Object.prototype.hasOwnProperty.call(value, "dataUrl")) value.dataUrl = data.signedUrl;
+          if (parentKey === "photos") value.dataUrl = data.signedUrl;
           else value.url = data.signedUrl;
         }
       } catch (error) { console.warn("Attachment download unavailable", error); }
     }
     for (const [key, child] of Object.entries(value)) {
-      if (key !== "dataUrl" && child && typeof child === "object") await visit(child);
+      if (key !== "dataUrl" && child && typeof child === "object") await visit(child, key);
     }
   };
   await visit(copy);
