@@ -1,8 +1,9 @@
-const CACHE = "my-day-v3";
+const CACHE = "my-day-v4";
 const FILES = [
   "./",
   "./index.html",
-  "./app.js",
+  "./app.js?v=4",
+  "./logo-data.js",
   "./manifest.webmanifest",
   "./cloud.js",
   "./supabase-config.js",
