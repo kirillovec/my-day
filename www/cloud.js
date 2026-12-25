@@ -91,19 +91,51 @@ export async function cloudSignUp(email, password) {
   return data.session;
 }
 
+export async function cloudResetPassword(email) {
+  const c = await getClient();
+  const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: appRedirectUrl() });
+  if (error) throw error;
+}
+
+let nativeOAuthListener = null;
 export async function cloudSignInGoogle() {
   const c = await getClient();
-  const redirectTo = appRedirectUrl();
+  let native = false;
+  try { const { Capacitor } = await import("@capacitor/core"); native = Capacitor.isNativePlatform(); } catch {}
+  const redirectTo = native ? "com.myday.planner://auth/callback" : appRedirectUrl();
+  if (native && !nativeOAuthListener) {
+    const [{ App }, { Browser }] = await Promise.all([import("@capacitor/app"), import("@capacitor/browser")]);
+    nativeOAuthListener = await App.addListener("appUrlOpen", async ({ url }) => {
+      if (!url || !url.startsWith("com.myday.planner://auth/callback")) return;
+      try {
+        const callback = new URL(url);
+        const code = callback.searchParams.get("code");
+        if (code) {
+          const { error } = await c.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        } else {
+          const fragment = new URLSearchParams(callback.hash.replace(/^#/, ""));
+          const access_token = fragment.get("access_token"), refresh_token = fragment.get("refresh_token");
+          if (access_token && refresh_token) {
+            const { error } = await c.auth.setSession({ access_token, refresh_token });
+            if (error) throw error;
+          }
+        }
+        await Browser.close();
+      } catch (error) { console.error("Native OAuth callback", error); }
+    });
+  }
   const { data, error } = await c.auth.signInWithOAuth({
     provider: "google",
-    options: {
-      redirectTo,
-      skipBrowserRedirect: false,
-      queryParams: { access_type: "offline", prompt: "select_account" }
-    }
+    options: { redirectTo, skipBrowserRedirect: true, queryParams: { access_type: "offline", prompt: "select_account" } }
   });
   if (error) throw error;
-  if (data?.url) window.location.assign(data.url);
+  if (data?.url) {
+    if (native) {
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.open({ url: data.url, presentationStyle: "popover" });
+    } else window.location.assign(data.url);
+  }
   return data;
 }
 
