@@ -125,6 +125,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)activateTab(b.
 $('mobileNav')?.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)activateTab(b.dataset.tab)});
 $('mobileMore')?.addEventListener('click',()=>{$('settingsModal').classList.remove('hidden')});
 $('mobileFab')?.addEventListener('click',()=>{activateTab('today');setTimeout(()=>$('taskInput')?.focus(),80)});
+activateTab('calendar');
 $('taskForm').onsubmit=e=>{e.preventDefault();const title=$('taskInput').value.trim();if(!title)return;state.tasks.push({id:crypto.randomUUID(),title,time:$('taskTime').value,date:selectedDate||today(),done:false,repeat:$('taskRepeat').value||'',priority:$('taskPriority')?.value||'normal',category:$('taskCategory')?.value||'personal',updatedAt:Date.now()});$('taskInput').value='';$('taskTime').value='';$('taskRepeat').value='';save();$('taskInput').focus()};
 $('goalForm').onsubmit=e=>{e.preventDefault();const title=$('goalInput').value.trim();if(!title)return;state.goals.push({id:crypto.randomUUID(),title,date:$('goalDate').value,done:false,updatedAt:Date.now()});$('goalInput').value='';$('goalDate').value='';save()};
 $('habitForm').onsubmit=e=>{e.preventDefault();const title=$('habitInput').value.trim();if(!title)return;state.habits=state.habits||[];state.habits.push({id:crypto.randomUUID(),title,createdAt:Date.now(),updatedAt:Date.now(),checks:{}});$('habitInput').value='';save()};
