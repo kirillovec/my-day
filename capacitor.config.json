@@ -1,5 +1,5 @@
 {
-  "appId": "com.duo.app",
+  "appId": "com.myday.planner",
   "appName": "My Day",
   "webDir": "dist",
   "bundledWebRuntime": false

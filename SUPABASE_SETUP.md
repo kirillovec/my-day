@@ -9,8 +9,9 @@ In Supabase Dashboard → SQL Editor, check whether these migrations are already
 1. `supabase/migrations/001_user_data.sql`
 2. `supabase/migrations/002_shared_spaces.sql`
 3. `supabase/migrations/003_my_day_security.sql`
+4. `supabase/migrations/004_space_member_limit_50.sql`
 
-These create the web planner's private user payload, shared spaces and private photo storage.
+These create the web planner's private user payload, shared spaces (1–50 members) and private photo storage.
 
 ## 2. Native shared-space migrations
 

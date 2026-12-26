@@ -27,7 +27,7 @@ header{background:var(--header-grad);color:#fff;padding:18px 20px 22px;position:
 .clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:2;width:224px;min-height:108px;padding:12px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
 .digit-clock{display:flex;gap:4px}.digit-box{min-width:28px;height:36px;padding:0 6px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:9px;font-family:var(--mono);font-size:clamp(17px,3vw,22px);font-weight:700;color:#fff}.digit-sep{font-size:20px;font-weight:800;opacity:.85;font-family:var(--mono)}
 .clock-gear,.icon-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;transition:.2s}.icon-btn{border:0;width:40px;height:40px;border-radius:12px}.icon-btn:hover,.clock-gear:hover{background:rgba(255,255,255,.22)}
-.header-actions{display:flex;gap:8px;align-items:center}.hero{position:relative;z-index:1;margin-top:16px}.hero h1{margin:0;font-size:clamp(24px,4.5vw,30px);font-weight:800;letter-spacing:-.03em}.hero p{margin:6px 0 0;color:rgba(225,237,255,.8);font-size:13.5px}
+.header-actions{display:flex;gap:8px;align-items:center}.hero{position:relative;z-index:1;margin-top:16px}.hero h1{margin:0;font-size:clamp(24px,4.5vw,30px);font-weight:800;letter-spacing:-.03em}.hero p{margin:6px 0 0;color:rgba(225,237,255,.8);font-size:13.5px}.hero-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0 0 14px}.hero-time{gap:6px}.hero-time .digit-box{min-width:46px;height:64px;font-size:40px;border-radius:12px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.35)}.hero-date{font-size:15.5px;font-weight:700;letter-spacing:.02em;color:rgba(225,237,255,.95);text-align:center}
 .stats-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}.stat-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;min-width:96px;backdrop-filter:blur(10px)}.stat-chip b{display:block;font-size:20px;font-weight:800}.stat-chip span{font-size:10.5px;opacity:.8}
 main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
 .tabs{display:flex;gap:6px;overflow:auto;padding:6px;scrollbar-width:none;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.tabs::-webkit-scrollbar{display:none}
@@ -117,6 +117,10 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
     </div>
   </div>
   <div class="hero">
+    <div class="hero-clock" aria-label="Текущие дата и время">
+      <div class="digit-clock hero-time" id="heroTimeDigits" aria-live="polite"></div>
+      <div class="hero-date" id="heroDate">—</div>
+    </div>
     <h1>Мой день</h1>
     <p>Личный ежедневник · задачи, цели и мысли в одном месте</p>
   </div>
@@ -131,7 +135,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
     <button class="tab" data-tab="habits"><span class="tab-ico">🗃️</span> Архив</button>
   </nav>
   <section id="today" class="view active"><div class="panel"><div class="panel-head"><h2 id="tasksTitle">Задачи на сегодня</h2><span class="pill" id="taskCount">0</span></div>
-    <form class="form" id="taskForm"><input id="taskInput" placeholder="Что нужно сделать?..." maxlength="120" required><input id="taskTime" type="time"><select id="taskRepeat"><option value="">Один раз</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option></select><select id="taskPriority" aria-label="Приоритет"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select><select id="taskCategory" aria-label="Категория"><option value="personal">Личное</option><option value="work">Работа</option><option value="home">Дом</option><option value="health">Здоровье</option></select><button class="primary" type="submit">Добавить</button></form><div class="file-tools"><label class="file-pick" for="taskFiles">📎 Прикрепить файл</label><input id="taskFiles" data-attach-target="task" type="file" multiple hidden><span class="file-hint">Любой формат · до 10 МБ на файл</span></div><div id="taskPendingFiles" class="attachment-list"></div>
+    <form class="form" id="taskForm"><input id="taskInput" placeholder="Что нужно сделать?..." maxlength="120" required><input id="taskTime" type="time"><select id="taskRepeat"><option value="">Один раз</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option></select><select id="taskPriority" aria-label="Приоритет"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select><select id="taskCategory" aria-label="Категория"><option value="personal">Личное</option><option value="work">Работа</option><option value="home">Дом</option><option value="health">Здоровье</option></select><select id="taskPerson" aria-label="Исполнитель"><option value="">Исполнитель</option></select><button class="primary" type="submit">Добавить</button></form><div class="file-tools"><label class="file-pick" for="taskFiles">📎 Прикрепить файл</label><input id="taskFiles" data-attach-target="task" type="file" multiple hidden><span class="file-hint">Любой формат · до 10 МБ на файл</span></div><div id="taskPendingFiles" class="attachment-list"></div>
     <div id="taskList"></div></div></section>
   <section id="calendar" class="view">
     <div class="panel">
@@ -217,6 +221,7 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
     }).format(now);
     var ids = {
       liveDate: '<strong>' + date + '</strong>',
+      heroDate: date,
       mobileLiveDate: date,
       mobileDayNumber: new Intl.DateTimeFormat('ru-RU', {day:'numeric'}).format(now)
     };
@@ -245,6 +250,7 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
     }
     digits('liveTimeDigits');
     digits('mobileLiveTimeDigits');
+    digits('heroTimeDigits');
     var legacy = document.getElementById('liveTime');
     if (legacy) legacy.textContent = time;
   }
@@ -256,6 +262,6 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
 </body>
 </html>
