@@ -82,7 +82,7 @@ object SupabaseClient {
     }
 
     suspend fun signUp(email: String, password: String, codeChallenge: String): DuoAuthSession {
-        val redirect = URLEncoder.encode("anna://auth/callback", "UTF-8")
+        val redirect = URLEncoder.encode("myday://auth/callback", "UTF-8")
         val body = JSONObject()
             .put("email", email)
             .put("password", password)
@@ -96,7 +96,7 @@ object SupabaseClient {
 
     fun googleOAuthUrl(codeChallenge: String): String {
         if (!isConfigured) throw IOException("Supabase не настроен.")
-        val redirect = URLEncoder.encode("anna://auth/callback", "UTF-8")
+        val redirect = URLEncoder.encode("myday://auth/callback", "UTF-8")
         val key = URLEncoder.encode(BuildConfig.SUPABASE_PUBLISHABLE_KEY, "UTF-8")
         val challenge = URLEncoder.encode(codeChallenge, "UTF-8")
         return "${BuildConfig.SUPABASE_URL.trimEnd('/')}/auth/v1/authorize?provider=google&redirect_to=$redirect&code_challenge=$challenge&code_challenge_method=s256&apikey=$key"
@@ -119,7 +119,7 @@ object SupabaseClient {
         authRequest("verify", JSONObject().put("phone", phone).put("token", token).put("type", "sms"))
 
     suspend fun requestPasswordReset(email: String, codeChallenge: String) {
-        val redirect = URLEncoder.encode("anna://auth/callback", "UTF-8")
+        val redirect = URLEncoder.encode("myday://auth/callback", "UTF-8")
         val body = JSONObject()
             .put("email", email)
             .put("code_challenge", codeChallenge)
