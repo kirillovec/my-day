@@ -113,7 +113,7 @@ internal fun PairingScreen(store: LocalStore, onBack: () -> Unit, onSignedOut: (
                     ) { Text("Открыть Supabase Dashboard") }
                     TextButton(
                         onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kirillovec/ANNA/blob/main/SUPABASE_SETUP.md"))) }
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kirillovec/my-day/blob/main/SUPABASE_SETUP.md"))) }
                                 .onFailure { status = "Не удалось открыть инструкцию." }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -194,7 +194,7 @@ internal fun PairingScreen(store: LocalStore, onBack: () -> Unit, onSignedOut: (
                                 try {
                                     val invite = SupabaseClient.createInvite(currentToken())
                                     createdCode = invite.code
-                                    qrBitmap = createInviteQr("anna://pair/invite?code=${invite.code}")
+                                    qrBitmap = createInviteQr("myday://pair/invite?code=${invite.code}")
                                     store.writeText("supabase_pair_id", invite.pairId)
                                     status = "Код действует до ${invite.expiresAt}."
                                 } catch (error: Exception) {
@@ -209,7 +209,7 @@ internal fun PairingScreen(store: LocalStore, onBack: () -> Unit, onSignedOut: (
                         qrBitmap?.let { qr ->
                             Image(
                                 bitmap = qr.asImageBitmap(),
-                                contentDescription = "QR-код приглашения DUO",
+                                contentDescription = "QR-код приглашения My Day",
                                 modifier = Modifier.fillMaxWidth().height(210.dp),
                                 contentScale = ContentScale.Fit
                             )
@@ -222,11 +222,11 @@ internal fun PairingScreen(store: LocalStore, onBack: () -> Unit, onSignedOut: (
                         }
                         OutlinedButton(
                             onClick = {
-                                val inviteLink = "anna://pair/invite?code=$createdCode"
+                                val inviteLink = "myday://pair/invite?code=$createdCode"
                                 val share = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Приглашение в наше пространство «Анна»")
-                                    putExtra(Intent.EXTRA_TEXT, "Присоединяйся к нашему пространству в приложении «Анна». Открой ссылку на телефоне с установленным приложением или введи код вручную: $createdCode\n$inviteLink")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Приглашение в наше пространство My Day")
+                                    putExtra(Intent.EXTRA_TEXT, "Присоединяйся к нашему пространству в приложении My Day. Открой ссылку на телефоне с установленным приложением или введи код вручную: $createdCode\n$inviteLink")
                                 }
                                 context.startActivity(Intent.createChooser(share, "Отправить приглашение"))
                             },
