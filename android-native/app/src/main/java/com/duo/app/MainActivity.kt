@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
 
 
 private fun readPairInvite(uri: Uri?): String? {
-    if (uri?.scheme != "anna" || uri.host != "pair" || uri.path != "/invite") return null
+    if (uri?.scheme !in setOf("myday", "anna") || uri.host != "pair" || uri.path != "/invite") return null
     return uri.getQueryParameter("code")
         ?.uppercase()
         ?.filter { it in 'A'..'F' || it in '0'..'9' }
