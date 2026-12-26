@@ -1,8 +1,8 @@
-const CACHE = "my-day-v13";
+const CACHE = "my-day-v14";
 const FILES = [
   "./",
   "./index.html",
-  "./app.js?v=13",
+  "./app.js?v=14",
   "./logo-data.js",
   "./manifest.webmanifest",
   "./cloud.js",
