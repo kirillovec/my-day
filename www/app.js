@@ -37,7 +37,7 @@ let lang=localStorage.getItem(LANG_KEY)||'ru';if(!i18n[lang])lang='ru';let t=i18
 let region=localStorage.getItem(REGION_KEY)||'local';
 let hourFmt=localStorage.getItem(HOUR_FMT_KEY)||'24';
 let override=null;try{override=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||'null')}catch{}
-let theme=localStorage.getItem(THEME_KEY)||'dark';
+let theme=localStorage.getItem(THEME_KEY)||'dark';if(!localStorage.getItem('my-day-theme-migrated-v11')){theme='dark';localStorage.setItem(THEME_KEY,theme);localStorage.setItem('my-day-theme-migrated-v11','1')}
 let alarms=[];try{alarms=JSON.parse(localStorage.getItem(ALARMS_KEY)||'[]')}catch{}
 const firedAlarms=new Set();
 
@@ -258,5 +258,5 @@ safeOn('leaveSpaceBtn','onclick',()=>{if(cloudChannelCleanup){cloudChannelCleanu
 
 try{applyI18n()}catch(e){console.error('clock locale init',e)}
 try{updateLiveClock();setInterval(updateLiveClock,1000)}catch(e){console.error('clock init',e)}
-try{ensurePeople();applyTheme();applyI18n();loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}
+try{ensurePeople();applyTheme();applyI18n();updateLiveClock();loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
