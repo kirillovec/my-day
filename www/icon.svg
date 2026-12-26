@@ -1,19 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="My Day">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="My Day — часы и выполненные задачи">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#34231b"/>
-      <stop offset="1" stop-color="#17110e"/>
-    </linearGradient>
-    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffc15b"/>
-      <stop offset="1" stop-color="#e86b2a"/>
-    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102c68"/><stop offset=".52" stop-color="#111a3d"/><stop offset="1" stop-color="#21145b"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#32c8ff"/><stop offset=".55" stop-color="#477dff"/><stop offset="1" stop-color="#9b62ff"/></linearGradient>
+    <linearGradient id="check" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28cfff"/><stop offset="1" stop-color="#2877ff"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
-  <circle cx="64" cy="64" r="60" fill="url(#bg)" stroke="#fff4e8" stroke-opacity=".72" stroke-width="3"/>
-  <path d="M34 67a30 30 0 0 1 60 0" fill="url(#sun)"/>
-  <path d="M27 68h74" fill="none" stroke="#ffc15b" stroke-width="5" stroke-linecap="round"/>
-  <rect x="34" y="58" width="60" height="43" rx="12" fill="#fffaf4"/>
-  <path d="m47 79 10 9 24-25" fill="none" stroke="#e86b2a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="94" cy="34" r="8" fill="#ffc15b"/>
-  <path d="M94 19v-5M94 54v-5M79 34h-5M114 34h-5M83 23l-4-4M109 49l-4-4" stroke="#ffc15b" stroke-width="3" stroke-linecap="round"/>
+  <rect x="18" y="18" width="476" height="476" rx="112" fill="url(#bg)" stroke="url(#rim)" stroke-width="8"/>
+  <circle cx="250" cy="248" r="151" fill="none" stroke="#f8fbff" stroke-width="27"/>
+  <path d="M250 129v31M250 336v31M131 248h31" stroke="#f8fbff" stroke-width="18" stroke-linecap="round"/>
+  <path d="M250 248l-69-76M250 248l82-37" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="250" cy="248" r="15" fill="#fff"/>
+  <path d="M286 291l48 48 105-112" fill="none" stroke="url(#check)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M105 405c67 61 188 83 293 26" fill="none" stroke="url(#rim)" stroke-width="12" stroke-linecap="round" opacity=".9"/>
 </svg>
