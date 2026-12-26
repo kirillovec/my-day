@@ -46,6 +46,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   body{padding-bottom:92px;background:#0d1016;background-image:none}
   header{display:none}
   main{padding:14px 16px 112px;max-width:560px}
+  .mobile-logo{display:block;width:92px;height:92px;object-fit:contain;border-radius:50%;border:2px solid rgba(255,255,255,.55);box-shadow:0 4px 18px rgba(0,0,0,.3);margin:0 auto 4px}
   .mobile-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:2px auto 18px;padding:12px 18px;width:min(100%,300px);border:1px solid rgba(255,255,255,.09);border-radius:20px;background:#191d28;box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .mobile-clock .digit-box{min-width:28px;height:38px;background:#252b38;border-color:#343b4b;font-size:22px}
   .mobile-clock .digit-sep{color:#f3f4f8}
@@ -114,7 +115,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   </div>
 </header>
 <main>
-  <div class="mobile-clock" aria-label="Текущие дата и время"><div class="digit-clock" id="mobileLiveTimeDigits" aria-live="polite"></div><div class="clock-date" id="mobileLiveDate">—</div></div>
+  <div class="mobile-clock" aria-label="Текущие дата и время"><img class="mobile-logo" src="icon.svg" alt="My Day" width="92" height="92"><div class="digit-clock" id="mobileLiveTimeDigits" aria-live="polite"></div><div class="clock-date" id="mobileLiveDate">—</div></div>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today"><span class="tab-ico">☀️</span> Сегодня</button>
     <button class="tab" data-tab="calendar"><span class="tab-ico">📅</span> Календарь</button>
@@ -196,6 +197,6 @@ import { LOGO_DATA } from "./logo-data.js";
 const img = document.getElementById("brandLogoImg");
 if (img && LOGO_DATA) img.src = LOGO_DATA;
 </script>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
