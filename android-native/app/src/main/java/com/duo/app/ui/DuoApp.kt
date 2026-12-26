@@ -21,6 +21,8 @@ import android.media.MediaMetadataRetriever
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -57,7 +60,7 @@ import androidx.security.crypto.MasterKey
 
 private enum class Tab(val title: String) {
     HOME("Главная"), CHAT("Чат"), MEMORIES("Дневник"),
-    PLANS("Наша жизнь"), CLOSER("Ближе"), GAMES("Игры")
+    PLANS("Наша жизнь"), CLOSER("Ближе"), GAMES("Игры"), PLANNER("Мой день")
 }
 
 private val panel = Color(0xFFFFE7E1)
@@ -99,7 +102,7 @@ fun DuoApp(
 
     LaunchedEffect(oauthCallback) {
         if (oauthCallback != null) {
-            val expectedCallback = oauthCallback.scheme == "anna" &&
+            val expectedCallback = oauthCallback.scheme in setOf("myday", "anna") &&
                 oauthCallback.host == "auth" &&
                 oauthCallback.path == "/callback"
             if (!expectedCallback) {
@@ -108,7 +111,7 @@ fun DuoApp(
                 store.writeText("supabase_oauth_flow_type", "")
             } else {
                 val fragment = oauthCallback.fragment.orEmpty()
-                val callbackData = Uri.parse("https://anna.local/?$fragment")
+                val callbackData = Uri.parse("https://myday.local/?$fragment")
                 val callbackError = oauthCallback.getQueryParameter("error")
                     ?: callbackData.getQueryParameter("error")
                 val callbackErrorDescription = oauthCallback.getQueryParameter("error_description")
@@ -216,7 +219,7 @@ fun DuoApp(
                 tonalElevation = 8.dp
             ) {
                 val icons = listOf(Icons.Rounded.Home, Icons.Rounded.ChatBubble,
-                    Icons.Rounded.MenuBook, Icons.Rounded.CalendarMonth, Icons.Rounded.Favorite, Icons.Rounded.SportsEsports)
+                    Icons.Rounded.MenuBook, Icons.Rounded.CalendarMonth, Icons.Rounded.Favorite, Icons.Rounded.SportsEsports, Icons.Rounded.Today)
                 Tab.values().forEachIndexed { index, tab ->
                     NavigationBarItem(
                         selected = selected == tab,
@@ -244,9 +247,31 @@ fun DuoApp(
                 Tab.PLANS -> PlansScreen(store)
                 Tab.CLOSER -> CloserScreen(store)
                 Tab.GAMES -> CoupleGamesScreen(store)
+                Tab.PLANNER -> PlannerScreen()
             }
         }
     }
+}
+
+@Composable
+private fun PlannerScreen() {
+    AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { context ->
+            WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadsImagesAutomatically = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                webViewClient = WebViewClient()
+                loadUrl("https://kirillovec.ru/my-day/")
+            }
+        },
+        update = { webView ->
+            if (webView.url.isNullOrBlank()) webView.loadUrl("https://kirillovec.ru/my-day/")
+        }
+    )
 }
 
 @Suppress("DEPRECATION")
@@ -356,7 +381,7 @@ private fun PasswordRecoveryScreen(store: LocalStore, onCompleted: () -> Unit) {
     ) {
         Spacer(Modifier.height(40.dp))
         Text("Новый пароль", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("Придумайте новый пароль для вашего аккаунта «anna».", color = muted)
+        Text("Придумайте новый пароль для вашего аккаунта My Day.", color = muted)
         OutlinedTextField(
             value = password, onValueChange = { password = it },
             modifier = Modifier.fillMaxWidth(), label = { Text("Новый пароль") },
@@ -430,10 +455,10 @@ private fun SettingsScreen(
             onClick = {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Резервная копия DUO")
+                    putExtra(Intent.EXTRA_SUBJECT, "Резервная копия My Day")
                     putExtra(Intent.EXTRA_TEXT, store.exportData())
                 }
-                context.startActivity(Intent.createChooser(share, "Экспорт данных Анны"))
+                context.startActivity(Intent.createChooser(share, "Экспорт данных My Day"))
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -540,7 +565,7 @@ private fun SettingsScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Удалить все данные Анны?") },
+            title = { Text("Удалить все данные My Day?") },
             text = { Text("Будут удалены локальные сообщения, воспоминания, задачи, покупки, события, расходы, настроение, желания, ответы, игровые ответы и сохранённые токены входа. Это действие нельзя отменить.") },
             confirmButton = {
                 TextButton(onClick = {
@@ -568,7 +593,7 @@ private fun HomeScreen(onPair: () -> Unit, onSettings: () -> Unit, pairConnected
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("anna", color = MaterialTheme.colorScheme.primary,
+                Text("My Day", color = MaterialTheme.colorScheme.primary,
                     fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 5.sp)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onSettings) {
