@@ -9,6 +9,7 @@ permissions:
   contents: write
 
 env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
   SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
   SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
@@ -28,11 +29,28 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.14.4"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android 16 SDK
+        shell: bash
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Resolve native Supabase config
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const source = fs.readFileSync('www/supabase-config.js', 'utf8');
+          const url = source.match(/SUPABASE_URL\s*=\s*"([^"]+)"/)?.[1] || '';
+          const key = source.match(/SUPABASE_PUBLISHABLE_KEY\s*=\s*"([^"]+)"/)?.[1] || '';
+          const finalUrl = process.env.SUPABASE_URL || url;
+          const finalKey = process.env.SUPABASE_PUBLISHABLE_KEY || key;
+          fs.appendFileSync(process.env.GITHUB_ENV, `SUPABASE_URL=${finalUrl}\nSUPABASE_PUBLISHABLE_KEY=${finalKey}\n`);
+          if (!finalUrl || !finalKey) throw new Error('Supabase URL or publishable key is missing.');
+          NODE
       - name: Run native unit tests
         run: gradle --no-daemon --stacktrace -p android-native :app:testDebugUnitTest
       - name: Build My Day APK
