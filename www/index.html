@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1410">
+<script>
+/* My Day standalone startup: do not depend on app.js / cloud imports. */
+try {
+  localStorage.setItem('my-day-theme','dark');
+  document.documentElement.setAttribute('data-theme','dark');
+} catch (_) {}
+</script>
 <meta name="description" content="My Day — умный ежедневник">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -197,6 +204,58 @@ import { LOGO_DATA } from "./logo-data.js";
 const img = document.getElementById("brandLogoImg");
 if (img && LOGO_DATA) img.src = LOGO_DATA;
 </script>
-<script type="module" src="./app.js?v=11"></script>
+<script>
+/* Independent date/time renderer: works even if the application module fails. */
+(function () {
+  function paintMyDayClock() {
+    var now = new Date();
+    var date = new Intl.DateTimeFormat('ru-RU', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    }).format(now);
+    var time = new Intl.DateTimeFormat('ru-RU', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).format(now);
+    var ids = {
+      liveDate: '<strong>' + date + '</strong>',
+      mobileLiveDate: date,
+      mobileDayNumber: new Intl.DateTimeFormat('ru-RU', {day:'numeric'}).format(now)
+    };
+    Object.keys(ids).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        if (id === 'liveDate') el.innerHTML = ids[id];
+        else el.textContent = ids[id];
+      }
+    });
+    function digits(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      Array.from(time).forEach(function (ch) {
+        var span = document.createElement('span');
+        if (/\d/.test(ch)) {
+          span.className = 'digit-box';
+          span.textContent = ch;
+        } else {
+          span.className = 'digit-sep';
+          span.textContent = ch;
+        }
+        el.appendChild(span);
+      });
+    }
+    digits('liveTimeDigits');
+    digits('mobileLiveTimeDigits');
+    var legacy = document.getElementById('liveTime');
+    if (legacy) legacy.textContent = time;
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', paintMyDayClock, {once:true});
+  } else {
+    paintMyDayClock();
+  }
+  window.setInterval(paintMyDayClock, 1000);
+})();
+</script>
+<script type="module" src="./app.js?v=12"></script>
 </body>
 </html>
