@@ -120,7 +120,7 @@ internal fun AuthScreen(store: LocalStore, onAuthenticated: () -> Unit, initialS
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                "anna",
+                "My Day",
                 fontSize = 38.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary,
