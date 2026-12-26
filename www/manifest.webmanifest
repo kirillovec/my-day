@@ -1,13 +1,13 @@
 {
-  "name": "My Day — умный ежедневник",
+  "name": "My Day — планируй. Успевай. Живи.",
   "short_name": "My Day",
   "description": "Личный ежедневник: задачи, цели, заметки и фокус",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f1ea",
-  "theme_color": "#1a1410",
+  "background_color": "#0b1024",
+  "theme_color": "#0b1024",
   "lang": "ru",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
