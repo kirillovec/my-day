@@ -212,18 +212,18 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
 /* Independent date/time renderer: works even if the application module fails. */
 (function () {
   function paintMyDayClock() {
-    var now = new Date();
-    var date = new Intl.DateTimeFormat('ru-RU', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    var now = new Date(); var LANGS = {ru:'ru-RU',en:'en-GB',zh:'zh-CN',de:'de-DE',fr:'fr-FR'}; var locale = LANGS[(localStorage.getItem('my-day-lang')||'ru')] || 'ru-RU'; if (localStorage.getItem('my-day-lang') === 'en' && localStorage.getItem('my-day-hour-fmt') === '12') locale = 'en-US'; var hh12 = localStorage.getItem('my-day-hour-fmt') === '12'; var region = localStorage.getItem('my-day-region'); var zone = {}; try { if (region && region !== 'local') { new Intl.DateTimeFormat(locale, {timeZone: region}).format(now); zone.timeZone = region; } } catch (e) {}
+    var date = new Intl.DateTimeFormat(locale, {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zone.timeZone
     }).format(now);
-    var time = new Intl.DateTimeFormat('ru-RU', {
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    var time = new Intl.DateTimeFormat(locale, {
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: hh12 ? 'h12' : 'h23', timeZone: zone.timeZone
     }).format(now);
     var ids = {
       liveDate: '<strong>' + date + '</strong>',
       heroDate: date,
       mobileLiveDate: date,
-      mobileDayNumber: new Intl.DateTimeFormat('ru-RU', {day:'numeric'}).format(now)
+      mobileDayNumber: new Intl.DateTimeFormat(locale, {day:'numeric', timeZone: zone.timeZone}).format(now)
     };
     Object.keys(ids).forEach(function (id) {
       var el = document.getElementById(id);
@@ -262,6 +262,6 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=13"></script>
+<script type="module" src="./app.js?v=14"></script>
 </body>
 </html>
