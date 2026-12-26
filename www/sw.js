@@ -1,8 +1,8 @@
-const CACHE = "my-day-v7";
+const CACHE = "my-day-v8";
 const FILES = [
   "./",
   "./index.html",
-  "./app.js?v=7",
+  "./app.js?v=8",
   "./logo-data.js",
   "./manifest.webmanifest",
   "./cloud.js",
@@ -29,13 +29,23 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  const isPage = request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/");
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }))
+    isPage
+      ? fetch(request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+      : caches.match(request).then(cached => cached || fetch(request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        }))
   );
 });
