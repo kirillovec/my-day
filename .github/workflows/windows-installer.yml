@@ -1,0 +1,42 @@
+name: Build My Day Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build bundled web app
+        run: npm run build
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --publish never
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-day-windows-installer
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish installer download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: my-day-windows-${{ github.run_number }}
+          name: My Day Windows build ${{ github.run_number }}
+          body: |
+            Unsigned Windows x64 NSIS installer built from the main branch.
+            Intended for direct testing; Windows SmartScreen may show a publisher warning for unsigned installers.
+          files: release/*.exe
+          make_latest: true
