@@ -1,51 +1,39 @@
-# Анна — приложение для двоих
+# My Day — native Android client
 
-Android-приложение для пары: личный чат, общие планы, воспоминания, игры, идеи свиданий и приватное пространство для двух участников.
+This is the native Jetpack Compose Android client included in the unified My Day repository.
 
-## Возможности
+## Included features
 
-- Шесть разделов: Главная, Чат, Наш мир, Наша жизнь, Ближе и Игры.
-- Регистрация и вход по email/паролю; Google OAuth и SMS OTP доступны после настройки соответствующих провайдеров Supabase.
-- Создание пары и одноразовое приглашение на 24 часа. Приглашение можно скопировать, отправить или показать QR-кодом.
-- Ссылки `anna://pair/invite?code=...` открывают приложение и подставляют код приглашения. Если приложение не установлено или ссылка не распознана мессенджером, код можно ввести вручную.
-- Чат пары с отправкой фото и коротких видео: до 60 секунд и 20 MiB. Медиа хранятся в закрытом Storage bucket, ссылка просмотра действует 10 минут.
-- HTTP/HTTPS-ссылки в сообщениях чата можно открыть через браузер или подходящее приложение Android.
-- Воспоминания, общие задачи, покупки, события, расходы, настроение и список желаний.
-- Игры-вопросы: знакомство, отношения, доверие, тайны, флирт, мечты и добровольный раздел 18+ с подтверждением обоих участников.
-- Режим «Чем заняться»: идеи дома, прогулки, свидания, совместные дела и челленджи на семь дней. Идею можно добавить в общий список желаний.
-- Локальные данные и токены шифруются Android Keystore. Есть экспорт и удаление локальных данных.
+- Email/password authentication, Google OAuth and SMS OTP when the corresponding Supabase providers are configured.
+- Shared private space with invitation code and QR link.
+- Chat, photos and short videos in private storage.
+- Shared diary with date selection, text and photos.
+- Shared tasks, shopping, calendar events, expenses, mood and wishes.
+- Couple question games and activity ideas.
+- Encrypted local storage, SQLCipher-backed offline queue and WorkManager retry.
+- Account-scoped local data, export and account deletion flow.
+- A **My Day** tab embedding the web planner at `https://kirillovec.ru/my-day/`.
 
-## Версия
+## App identity
 
-Основная ветка: **0.9.2** (versionCode 11). PR #3 готовит кандидат **0.11.1** (versionCode 12) с Android 16 (API 36), зашифрованной офлайн-очередью, повторной синхронизацией, изоляцией операций по аккаунтам и безопасной обработкой удаления облачного аккаунта.
+- Visible name: **My Day**
+- Application ID: `com.duo.app` — intentionally retained to allow existing ANNA installs to update in place.
+- Version: `1.0.0`, versionCode `13`.
+- New callback scheme: `myday://`; legacy `anna://` links remain accepted for compatibility.
 
-Кандидат 0.11.1 не считается production-релизом до прохождения Android instrumentation-тестов, проверки подписи APK/AAB, синхронизации PR с актуальной `main` и реальных тестов Auth/Storage на двух аккаунтах.
+## Build
 
-## Облачная настройка — обязательный этап
+Open `android-native/settings.gradle.kts` in Android Studio, or install Gradle 8.14.4 and run from the repository root:
 
-Код backend и SQL-миграции находятся в `supabase/migrations/`. GitHub Actions уже подтверждает наличие `SUPABASE_URL` и `SUPABASE_PUBLISHABLE_KEY`, доступность Supabase Auth endpoint и отсутствие ошибок о пропавших таблице пары и RPC приглашений. Для завершения проверки backend владелец Supabase должен:
+```bash
+gradle -p android-native :app:testDebugUnitTest
+gradle -p android-native -PSUPABASE_URL="YOUR_SUPABASE_URL" -PSUPABASE_PUBLISHABLE_KEY="YOUR_PUBLISHABLE_KEY" :app:assembleDebug
+```
 
-1. Убедиться, что все timestamped SQL-миграции из `supabase/migrations/` применены строго по порядку и версия базы совпадает с репозиторием.
-2. Выполнить `supabase/verification/verify_backend.sql` в SQL Editor — он проверяет RLS, RPC-права и приватный Storage bucket, включая MP4.
-3. Включить Email Auth. Для Google OAuth и SMS дополнительно настроить Google OAuth credentials и SMS-провайдера.
-4. Проверить создание пары, приглашение и синхронизацию на двух отдельных аккаунтах и двух устройствах.
+GitHub Actions runs unit tests and publishes the debug APK as `My-Day.apk`. A Play Store production release still requires a protected signing key and release verification.
 
-Пока не пройдены SQL-проверка и двухпользовательский тест, облачную синхронизацию нельзя считать полностью подтверждённой. Подробная инструкция: [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
+## Backend
 
-**Не добавляйте service_role key, пароль БД, JWT secret или приватный ключ подписи в исходный код или APK.** Клиентское приложение использует только publishable/anon key; доступ к данным ограничивается RLS и Storage policies.
+The native database migrations, Edge Function, SQL verification scripts and release/privacy documents are included under this folder and copied into the root `supabase/` directory. Read the root [Supabase setup](../../SUPABASE_SETUP.md) before applying migrations.
 
-## Сборка
-
-- Android CI создаёт debug APK и публикует его как GitHub Actions artifact.
-- Workflow `Android Release` создаёт подписанные APK и AAB. Ключ подписи хранится в GitHub Actions secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`.
-- Пакет приложения: `com.duo.app`; минимальная версия Android — API 26.
-
-## Ограничения, которые остаются
-
-- Облачная синхронизация пока не прошла end-to-end тест на двух реальных аккаунтах; SQL-проверка RLS и Storage и тест на двух устройствах остаются обязательными.
-- Обновление чата выполняется вручную; realtime и push-уведомления пока не реализованы.
-- Восстановление пароля открывает приложение по ссылке из письма и позволяет задать новый пароль. Срок действия ссылки определяется настройками Supabase.
-- Политика удаления аккаунта и серверных данных, резервное копирование и production privacy review требуют отдельного завершения.
-
-
-Сборка кандидата PR #3 выполняется отдельным workflow `ANNA PR #3 signed release candidate`; он проверяет подписи APK/AAB и метаданные `com.duo.app`, versionCode 10, versionName 0.10.0.
+The web planner and native shared-space screens currently use separate data models and separate local sessions. A common Supabase project is supported, but cross-model record migration and a shared session bridge are not yet complete. Do not delete the old backend or backups before migration tests pass.
