@@ -9,14 +9,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>My Day</title>
 <style>
-.brand-logo{width:92px;height:92px}
+/* logo sizing is defined with the main header styles */
 .archive-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.archive-day{min-height:54px;border:1px solid var(--line);border-radius:11px;background:var(--bg-elev);color:var(--ink);font-weight:650}.archive-day.has-changes{border-color:var(--primary);background:var(--primary-soft)}.archive-day.today{outline:2px solid var(--primary)}.archive-day:disabled{opacity:.12;cursor:default}
 
 :root{--primary:#e86b2a;--primary-dark:#c4531a;--primary-soft:rgba(232,107,42,.12);--accent:#f59e0b;--bg:#f6f1ea;--bg-elev:#fffdf9;--card:#fff;--ink:#1c1917;--muted:#78716c;--line:rgba(28,25,23,.08);--line-strong:rgba(28,25,23,.14);--danger:#dc2626;--ok:#16a34a;--shadow:0 1px 2px rgba(28,25,23,.04),0 8px 24px rgba(28,25,23,.06);--shadow-lg:0 16px 40px rgba(28,25,23,.1);--radius:18px;--radius-sm:12px;--header-grad:linear-gradient(145deg,#2a1f1a,#1a1410 55%,#0f0c0a);--glass:rgba(255,255,255,.12);--glass-border:rgba(255,255,255,.18);--spine:var(--primary);--note:#fff9db;--note2:#e8f8ef;--note3:#e8f1ff;--font:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.22,1,.36,1)}
 [data-theme=dark]{--primary:#f08a4b;--primary-dark:#fb923c;--primary-soft:rgba(240,138,75,.16);--accent:#fbbf24;--bg:#0f0e0d;--bg-elev:#171412;--card:#1c1917;--ink:#faf7f2;--muted:#a8a29e;--line:rgba(250,247,242,.08);--line-strong:rgba(250,247,242,.14);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);--header-grad:linear-gradient(160deg,#1a1612,#0c0a09);--glass:rgba(255,255,255,.06);--glass-border:rgba(255,255,255,.1);--note:#3d3820;--note2:#1a2a20;--note3:#1a2433}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;background-image:radial-gradient(ellipse 80% 50% at 10% -10%,rgba(232,107,42,.09),transparent 55%),radial-gradient(ellipse 60% 40% at 100% 0,rgba(245,158,11,.06),transparent 50%)}button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{background:var(--header-grad);color:#fff;padding:18px 20px 22px;position:relative;overflow:hidden}header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(232,107,42,.25),transparent 40%);pointer-events:none}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em;font-size:14px}.brand-home{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;cursor:pointer;transition:transform .2s,filter .2s}.brand-home:hover{transform:translateY(-1px);filter:brightness(1.12)}.brand-home:focus-visible{outline:3px solid #f59e0b;outline-offset:4px}.brand-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.5);background:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em;font-size:14px}.brand-home{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;cursor:pointer;transition:transform .2s,filter .2s}.brand-home:hover{transform:translateY(-1px);filter:brightness(1.12)}.brand-home:focus-visible{outline:3px solid #f59e0b;outline-offset:4px}.brand-logo{width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.5);background:#fff}
 .clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:2;width:224px;min-height:108px;padding:12px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
 .digit-clock{display:flex;gap:4px}.digit-box{min-width:28px;height:36px;padding:0 6px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:9px;font-family:var(--mono);font-size:clamp(17px,3vw,22px);font-weight:700;color:#fff}.digit-sep{font-size:20px;font-weight:800;opacity:.85;font-family:var(--mono)}
 .clock-gear,.icon-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;transition:.2s}.icon-btn{border:0;width:40px;height:40px;border-radius:12px}.icon-btn:hover,.clock-gear:hover{background:rgba(255,255,255,.22)}
@@ -46,6 +46,10 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   body{padding-bottom:92px;background:#0d1016;background-image:none}
   header{display:none}
   main{padding:14px 16px 112px;max-width:560px}
+  .mobile-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:2px auto 18px;padding:12px 18px;width:min(100%,300px);border:1px solid rgba(255,255,255,.09);border-radius:20px;background:#191d28;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .mobile-clock .digit-box{min-width:28px;height:38px;background:#252b38;border-color:#343b4b;font-size:22px}
+  .mobile-clock .digit-sep{color:#f3f4f8}
+  .mobile-clock .clock-date{font-size:12px;color:#c5cad4;text-align:center}
   .tabs{display:none!important}
   .view{display:none!important}
   .view.active{display:block!important;animation:none}
@@ -88,7 +92,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
 <header>
   <div class="top">
     <div class="brand">
-      <a class="brand-home" href="./" aria-label="На главную" title="На главную"><img class="brand-logo" id="brandLogoImg" src="icon.svg" alt="My Day" width="46" height="46"></a>
+      <a class="brand-home" href="./" aria-label="На главную" title="На главную"><img class="brand-logo" id="brandLogoImg" src="icon.svg" alt="My Day" width="92" height="92"></a>
       <span class="brand-text">MY DAY</span>
     </div>
     <div class="clock-block">
@@ -110,6 +114,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   </div>
 </header>
 <main>
+  <div class="mobile-clock" aria-label="Текущие дата и время"><div class="digit-clock" id="mobileLiveTimeDigits" aria-live="polite"></div><div class="clock-date" id="mobileLiveDate">—</div></div>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today"><span class="tab-ico">☀️</span> Сегодня</button>
     <button class="tab" data-tab="calendar"><span class="tab-ico">📅</span> Календарь</button>
@@ -191,6 +196,6 @@ import { LOGO_DATA } from "./logo-data.js";
 const img = document.getElementById("brandLogoImg");
 if (img && LOGO_DATA) img.src = LOGO_DATA;
 </script>
-<script type="module" src="./app.js?v=6"></script>
+<script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
