@@ -24,7 +24,7 @@ try {
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;background-image:radial-gradient(ellipse 80% 50% at 10% -10%,rgba(44,140,255,.09),transparent 55%),radial-gradient(ellipse 60% 40% at 100% 0,rgba(245,158,11,.06),transparent 50%)}button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{background:var(--header-grad);color:#fff;padding:18px 20px 22px;position:relative;overflow:hidden}header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(44,140,255,.25),transparent 40%);pointer-events:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.06em;font-size:14px}.brand-home{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;cursor:pointer;transition:transform .2s,filter .2s}.brand-home:hover{transform:translateY(-1px);filter:brightness(1.12)}.brand-home:focus-visible{outline:3px solid #8b5cf6;outline-offset:4px}.brand-logo{width:92px;height:92px;border-radius:24px;object-fit:cover;box-shadow:0 2px 12px rgba(0,0,0,.25);border:1px solid rgba(130,180,255,.5);background:#101a3c}
-.clock-block{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:2;width:224px;min-height:108px;padding:12px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
+.clock-block{position:absolute;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:2;width:224px;min-height:108px;padding:12px 16px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 8px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.15)}
 .digit-clock{display:flex;gap:4px}.digit-box{min-width:28px;height:36px;padding:0 6px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:9px;font-family:var(--mono);font-size:clamp(17px,3vw,22px);font-weight:700;color:#fff}.digit-sep{font-size:20px;font-weight:800;opacity:.85;font-family:var(--mono)}
 .clock-gear,.icon-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;transition:.2s}.icon-btn{border:0;width:40px;height:40px;border-radius:12px}.icon-btn:hover,.clock-gear:hover{background:rgba(255,255,255,.22)}
 .header-actions{display:flex;gap:8px;align-items:center}.hero{position:relative;z-index:1;margin-top:16px}.hero h1{margin:0;font-size:clamp(24px,4.5vw,30px);font-weight:800;letter-spacing:-.03em}.hero p{margin:6px 0 0;color:rgba(225,237,255,.8);font-size:13.5px}.hero-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0 0 14px}.hero-time{gap:6px}.hero-time .digit-box{min-width:46px;height:64px;font-size:40px;border-radius:12px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.35)}.hero-date{font-size:15.5px;font-weight:700;letter-spacing:.02em;color:rgba(225,237,255,.95);text-align:center}
@@ -92,7 +92,7 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
   .mobile-fab{position:fixed;z-index:89;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));width:66px;height:66px;border:0;border-radius:23px;background:#249cff;color:#fff;font-size:35px;font-weight:300;box-shadow:0 9px 26px rgba(255,150,56,.28)}
   #notes .panel{margin-bottom:14px}
 }
-@media(min-width:721px){.mobile-nav,.mobile-fab{display:none}}
+@media(min-width:721px){.mobile-nav,.mobile-fab,.mobile-clock{display:none}}
 
 </style>
 </head>
@@ -106,11 +106,11 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
     <div class="clock-block">
       <div class="digit-clock" id="liveTimeDigits" aria-live="polite"></div>
       <div class="clock-date" id="liveDate"><strong>—</strong></div>
-      <span class="weather-chip hidden" id="weatherBox">—</span>
+      
     </div>
     <div class="live-time" id="liveTime" hidden>—:—:—</div>
     <div class="header-actions">
-      <span class="sync-pill off" id="syncPill" title="Cloud sync">☁ offline</span>
+      <span class="weather-chip hidden" id="weatherBox">—</span><span class="sync-pill off" id="syncPill" title="Cloud sync">☁ offline</span>
       <button class="icon-btn" id="themeBtn" title="Theme">🌙</button>
       <button class="icon-btn" id="notifyBtn" title="Notifications">🔔</button>
       <button class="icon-btn" id="gearBtn" title="Settings">⚙️</button>
@@ -262,6 +262,6 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=15"></script>
+<script type="module" src="./app.js?v=16"></script>
 </body>
 </html>
