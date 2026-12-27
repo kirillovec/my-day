@@ -262,6 +262,63 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=16"></script>
+<script type="module" src="./app.js?v=19"></script>
+<script>
+/* Calendar safety renderer: keep the month grid visible even if another app module fails. */
+(function () {
+  function initCalendarFallback() {
+    var grid = document.getElementById('calendarGrid');
+    var monthSelect = document.getElementById('monthPicker');
+    var yearSelect = document.getElementById('yearPicker');
+    var prev = document.getElementById('prevMonth');
+    var next = document.getElementById('nextMonth');
+    if (!grid || !monthSelect || !yearSelect || !prev || !next) return;
+    if (grid.querySelector('.day')) return;
+    var now = new Date();
+    var shown = new Date(now.getFullYear(), now.getMonth(), 1);
+    var selected = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+    var locale = document.documentElement.lang || 'ru';
+    var months = Array.from({length:12}, function(_,i){ return new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2020,i,1)); });
+    monthSelect.innerHTML = months.map(function(x,i){return '<option value="'+i+'">'+x+'</option>';}).join('');
+    function render() {
+      var y=shown.getFullYear(), m=shown.getMonth();
+      var first=(new Date(y,m,1).getDay()+6)%7, count=new Date(y,m+1,0).getDate();
+      var yearStart=Math.min(now.getFullYear()-10,y-2), yearEnd=Math.max(now.getFullYear()+10,y+2);
+      yearSelect.innerHTML=Array.from({length:yearEnd-yearStart+1},function(_,i){return yearStart+i;}).map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+      monthSelect.value=String(m); yearSelect.value=String(y);
+      var labels=({ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mo','Tu','We','Th','Fr','Sa','Su']})[locale.slice(0,2)]||['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      var out=labels.map(function(d){return '<div class="dow">'+d+'</div>';}).join('');
+      for(var i=0;i<first;i++) out+='<div class="day-placeholder" aria-hidden="true"></div>';
+      for(var d=1;d<=count;d++){
+        var iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+        var cls='day'+(iso===selected?' selected':'')+(iso===localISO(now)?' today':'')+(iso<localISO(now)?' past':'');
+        out+='<button type="button" class="'+cls+'" data-fallback-date="'+iso+'" aria-pressed="'+(iso===selected)+'"><span>'+d+'</span></button>';
+      }
+      grid.innerHTML=out;
+      var title=document.getElementById('calTitle');
+      if(title) title.textContent=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(shown);
+      var selectedTitle=document.getElementById('calendarSelectedTitle');
+      if(selectedTitle) selectedTitle.textContent=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(selected+'T12:00:00'));
+      var form=document.getElementById('calendarEntryForm');
+      if(form) form.dataset.date=selected;
+    }
+    function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    prev.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();});
+    next.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();});
+    monthSelect.addEventListener('change',function(){shown=new Date(shown.getFullYear(),Number(monthSelect.value),1);render();});
+    yearSelect.addEventListener('change',function(){shown=new Date(Number(yearSelect.value),shown.getMonth(),1);render();});
+    grid.addEventListener('click',function(e){
+      var b=e.target.closest('[data-fallback-date]'); if(!b)return;
+      selected=b.getAttribute('data-fallback-date'); render();
+    });
+    var todayBtn=document.getElementById('calTodayBtn');
+    if(todayBtn) todayBtn.addEventListener('click',function(){now=new Date();shown=new Date(now.getFullYear(),now.getMonth(),1);selected=localISO(now);render();});
+    render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCalendarFallback,{once:true});
+  else initCalendarFallback();
+})();
+</script>
+
 </body>
 </html>
