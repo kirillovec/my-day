@@ -263,7 +263,7 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=20"></script>
+<script type="module" src="./app.js?v=24"></script>
 <script>
 /* Calendar safety renderer: keep the month grid visible even if another app module fails. */
 (function () {
@@ -316,8 +316,17 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
     if(todayBtn) todayBtn.addEventListener('click',function(){now=new Date();shown=new Date(now.getFullYear(),now.getMonth(),1);selected=localISO(now);render();});
     render();
   }
+  function ensureCalendarVisible() {
+    var grid=document.getElementById('calendarGrid');
+    if(grid && !grid.querySelector('.day')) initCalendarFallback();
+  }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCalendarFallback,{once:true});
   else initCalendarFallback();
+  window.addEventListener('load',function(){window.setTimeout(ensureCalendarVisible,80);});
+  document.addEventListener('click',function(e){
+    var tab=e.target.closest('[data-tab="calendar"]');
+    if(tab) window.setTimeout(ensureCalendarVisible,120);
+  });
 })();
 </script>
 
