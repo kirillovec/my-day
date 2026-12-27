@@ -30,7 +30,7 @@ async function getClient() {
       auth: {
         autoRefreshToken: true,
         persistSession: true,
-        detectSessionInUrl: true,
+        detectSessionInUrl: false,
         flowType: "pkce",
         storage: localStorage,
         storageKey: "my-day-auth"
@@ -127,19 +127,16 @@ async function hydratePayload(payload) {
 export async function cloudSession() {
   const c = await getClient();
   await authRedirectUrl(c);
-  try {
-    const url = new URL(window.location.href);
-    const code = url.searchParams.get("code");
-    if (code) {
-      const { error } = await c.auth.exchangeCodeForSession(code);
-      if (!error) {
-        url.searchParams.delete("code");
-        url.searchParams.delete("state");
-        window.history.replaceState({}, document.title, url.pathname + (url.search || ""));
-      }
-    }
-  } catch (e) {
-    console.warn("auth callback", e);
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get("code");
+  if (code) {
+    // This module owns the PKCE callback exchange. Automatic URL detection is
+    // disabled above so the SDK cannot race this explicit exchange.
+    const { error } = await c.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    url.searchParams.delete("code");
+    url.searchParams.delete("state");
+    window.history.replaceState({}, document.title, url.pathname + (url.search || ""));
   }
   const { data, error } = await c.auth.getSession();
   if (error) throw error;
