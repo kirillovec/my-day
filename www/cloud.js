@@ -190,7 +190,7 @@ async function authRedirectUrl(c) {
   if (!nativeOAuthListener) {
     const [{ App }, { Browser }] = await Promise.all([import("@capacitor/app"), import("@capacitor/browser")]);
     nativeOAuthListener = await App.addListener("appUrlOpen", async ({ url }) => {
-      if (!url || !url.startsWith("com.myday.planner://auth/callback")) return;
+      if (!url || !url.startsWith("myday://auth/callback")) return;
       try {
         const callback = new URL(url);
         const code = callback.searchParams.get("code");
@@ -209,7 +209,7 @@ async function authRedirectUrl(c) {
       } catch (error) { console.error("Native auth callback", error); }
     });
   }
-  return "com.myday.planner://auth/callback";
+  return "myday://auth/callback";
 }
 
 export async function cloudUpdatePassword(password) {
@@ -220,7 +220,7 @@ export async function cloudUpdatePassword(password) {
 export async function cloudSignInGoogle() {
   const c = await getClient();
   const redirectTo = await authRedirectUrl(c);
-  const native = redirectTo.startsWith("com.myday.planner:");
+  const native = redirectTo.startsWith("myday:");
   const { data, error } = await c.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo, skipBrowserRedirect: true, queryParams: { access_type: "offline", prompt: "select_account" } }
