@@ -94,7 +94,18 @@ button.ghost{border:1.5px solid var(--line-strong);background:var(--card);color:
 }
 @media(min-width:721px){.mobile-nav,.mobile-fab{display:none}.mobile-clock{display:none!important}}
 
- .history-heading{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.history-rows{display:grid;gap:8px}.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-elev)}.history-row strong{display:block}.history-row small{color:var(--muted)}.history-amount{font-weight:750;font-variant-numeric:tabular-nums}.history-calc-display{width:100%;margin:12px 0;padding:16px;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-elev);color:var(--ink);font-size:30px;text-align:right;font-weight:700}.history-calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.history-calc-key{min-height:50px;font-size:19px;font-weight:700}.history-add-button{width:100%;margin-top:12px}.history-rows:empty:after{content:"Записей пока нет.";color:var(--muted);padding:12px 0}.brand-logo{width:54px;height:54px;border-radius:16px}.hero h1,.hero p{display:none!important}.hero{margin-top:0}.hero-clock{margin:0 auto;gap:2px}.hero-time .digit-box{min-width:32px;height:38px;font-size:25px;padding:0 5px}.hero-date{font-size:11px}header{padding:7px 14px 8px}main{padding-top:8px!important;background:var(--bg)!important}</style>
+ .history-heading{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.history-rows{display:grid;gap:8px}.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-elev)}.history-row strong{display:block}.history-row small{color:var(--muted)}.history-amount{font-weight:750;font-variant-numeric:tabular-nums}.history-calc-display{width:100%;margin:12px 0;padding:16px;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-elev);color:var(--ink);font-size:30px;text-align:right;font-weight:700}.history-calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.history-calc-key{min-height:50px;font-size:19px;font-weight:700}.history-add-button{width:100%;margin-top:12px}.history-rows:empty:after{content:"Записей пока нет.";color:var(--muted);padding:12px 0}.brand-logo{width:54px;height:54px;border-radius:16px}.hero h1,.hero p{display:none!important}.hero{margin-top:0}.hero-clock{margin:0 auto;gap:2px}.hero-time .digit-box{min-width:32px;height:38px;font-size:25px;padding:0 5px}.hero-date{font-size:11px}header{padding:7px 14px 8px}main{padding-top:8px!important;background:var(--bg)!important}
+/* My Day compact header recovery */
+header{padding:7px 14px 8px!important}
+header>.hero{margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
+header>.hero h1,header>.hero p{display:none!important}
+header>.top{min-height:58px!important}
+header .brand-logo{width:54px!important;height:54px!important}
+header .hero-clock{margin:0 auto!important;gap:2px!important}
+header .hero-time .digit-box{min-width:32px!important;height:38px!important;font-size:25px!important;padding:0 5px!important}
+header .hero-date{font-size:11px!important}
+main{padding-top:8px!important}
+</style>
 </head>
 <body>
 <header>
@@ -263,70 +274,61 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=24"></script>
+<script type="module" src="./app.js?v=25"></script>
 <script>
-/* Calendar safety renderer: keep the month grid visible even if another app module fails. */
-(function () {
-  function initCalendarFallback() {
-    var grid = document.getElementById('calendarGrid');
-    var monthSelect = document.getElementById('monthPicker');
-    var yearSelect = document.getElementById('yearPicker');
-    var prev = document.getElementById('prevMonth');
-    var next = document.getElementById('nextMonth');
-    if (!grid || !monthSelect || !yearSelect || !prev || !next) return;
-    if (grid.querySelector('.day')) return;
-    var now = new Date();
-    var shown = new Date(now.getFullYear(), now.getMonth(), 1);
-    var selected = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-    var locale = document.documentElement.lang || 'ru';
-    var months = Array.from({length:12}, function(_,i){ return new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2020,i,1)); });
-    monthSelect.innerHTML = months.map(function(x,i){return '<option value="'+i+'">'+x+'</option>';}).join('');
-    function render() {
-      var y=shown.getFullYear(), m=shown.getMonth();
-      var first=(new Date(y,m,1).getDay()+6)%7, count=new Date(y,m+1,0).getDate();
-      var yearStart=Math.min(now.getFullYear()-10,y-2), yearEnd=Math.max(now.getFullYear()+10,y+2);
-      yearSelect.innerHTML=Array.from({length:yearEnd-yearStart+1},function(_,i){return yearStart+i;}).map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
-      monthSelect.value=String(m); yearSelect.value=String(y);
-      var labels=({ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mo','Tu','We','Th','Fr','Sa','Su']})[locale.slice(0,2)]||['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-      var out=labels.map(function(d){return '<div class="dow">'+d+'</div>';}).join('');
-      for(var i=0;i<first;i++) out+='<div class="day-placeholder" aria-hidden="true"></div>';
-      for(var d=1;d<=count;d++){
-        var iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-        var cls='day'+(iso===selected?' selected':'')+(iso===localISO(now)?' today':'')+(iso<localISO(now)?' past':'');
-        out+='<button type="button" class="'+cls+'" data-fallback-date="'+iso+'" aria-pressed="'+(iso===selected)+'"><span>'+d+'</span></button>';
-      }
-      grid.innerHTML=out;
-      var title=document.getElementById('calTitle');
-      if(title) title.textContent=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(shown);
-      var selectedTitle=document.getElementById('calendarSelectedTitle');
-      if(selectedTitle) selectedTitle.textContent=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(selected+'T12:00:00'));
-      var form=document.getElementById('calendarEntryForm');
-      if(form) form.dataset.date=selected;
+/* Calendar recovery renderer. The native app renderer may replace this grid when it starts. */
+(function(){
+  var wired=false,rendering=false;
+  function byId(id){return document.getElementById(id);}
+  function initCalendarRecovery(){
+    var grid=byId('calendarGrid'), monthSelect=byId('monthPicker'), yearSelect=byId('yearPicker');
+    var prev=byId('prevMonth'), next=byId('nextMonth');
+    if(!grid||!monthSelect||!yearSelect||!prev||!next)return;
+    if(grid.querySelector('.day'))return;
+    var now=new Date(), shown=new Date(now.getFullYear(),now.getMonth(),1);
+    var selected=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    var locale=(document.documentElement.lang||'ru').slice(0,5);
+    var localeForIntl=locale==='zh'?'zh-CN':locale;
+    var months=Array.from({length:12},function(_,i){return new Intl.DateTimeFormat(localeForIntl,{month:'long'}).format(new Date(2020,i,1));});
+    function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    function render(){
+      if(rendering)return; rendering=true;
+      try{
+        var y=shown.getFullYear(),m=shown.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate();
+        var y0=Math.min(now.getFullYear()-10,y-2),y1=Math.max(now.getFullYear()+10,y+2);
+        monthSelect.innerHTML=months.map(function(v,i){return '<option value="'+i+'">'+v+'</option>';}).join('');
+        yearSelect.innerHTML=Array.from({length:y1-y0+1},function(_,i){return y0+i;}).map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+        monthSelect.value=String(m);yearSelect.value=String(y);
+        var labels=({ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],en:['Mo','Tu','We','Th','Fr','Sa','Su'],de:['Mo','Di','Mi','Do','Fr','Sa','So'],fr:['Lu','Ma','Me','Je','Ve','Sa','Di']})[locale.slice(0,2)]||['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+        var out=labels.map(function(v){return '<div class="dow">'+v+'</div>';}).join('');
+        for(var i=0;i<first;i++)out+='<div class="day-placeholder" aria-hidden="true"></div>';
+        for(var d=1;d<=count;d++){
+          var key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+          var cls='day'+(key===selected?' selected':'')+(key===iso(now)?' today':'')+(key<iso(now)?' past':'');
+          out+='<button type="button" class="'+cls+'" data-fallback-date="'+key+'" aria-pressed="'+(key===selected)+'"><span>'+d+'</span></button>';
+        }
+        grid.innerHTML=out;
+        var title=byId('calTitle');if(title)title.textContent=new Intl.DateTimeFormat(localeForIntl,{month:'long',year:'numeric'}).format(shown);
+        var selectedTitle=byId('calendarSelectedTitle');if(selectedTitle)selectedTitle.textContent=new Intl.DateTimeFormat(localeForIntl,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(selected+'T12:00:00'));
+        var form=byId('calendarEntryForm');if(form)form.dataset.date=selected;
+      }catch(err){console.error('Calendar recovery render failed',err);grid.innerHTML='<div class="empty">Не удалось отобразить календарь. Обновите страницу.</div>';}
+      finally{rendering=false;}
     }
-    function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-    prev.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();});
-    next.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();});
-    monthSelect.addEventListener('change',function(){shown=new Date(shown.getFullYear(),Number(monthSelect.value),1);render();});
-    yearSelect.addEventListener('change',function(){shown=new Date(Number(yearSelect.value),shown.getMonth(),1);render();});
-    grid.addEventListener('click',function(e){
-      var b=e.target.closest('[data-fallback-date]'); if(!b)return;
-      selected=b.getAttribute('data-fallback-date'); render();
-    });
-    var todayBtn=document.getElementById('calTodayBtn');
-    if(todayBtn) todayBtn.addEventListener('click',function(){now=new Date();shown=new Date(now.getFullYear(),now.getMonth(),1);selected=localISO(now);render();});
+    if(!wired){
+      wired=true;
+      prev.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();});
+      next.addEventListener('click',function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();});
+      monthSelect.addEventListener('change',function(){shown=new Date(shown.getFullYear(),Number(monthSelect.value),1);render();});
+      yearSelect.addEventListener('change',function(){shown=new Date(Number(yearSelect.value),shown.getMonth(),1);render();});
+      grid.addEventListener('click',function(e){var b=e.target.closest('[data-fallback-date]');if(!b)return;selected=b.getAttribute('data-fallback-date');render();});
+      var todayBtn=byId('calTodayBtn');if(todayBtn)todayBtn.addEventListener('click',function(){now=new Date();shown=new Date(now.getFullYear(),now.getMonth(),1);selected=iso(now);render();});
+    }
     render();
   }
-  function ensureCalendarVisible() {
-    var grid=document.getElementById('calendarGrid');
-    if(grid && !grid.querySelector('.day')) initCalendarFallback();
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCalendarFallback,{once:true});
-  else initCalendarFallback();
-  window.addEventListener('load',function(){window.setTimeout(ensureCalendarVisible,80);});
-  document.addEventListener('click',function(e){
-    var tab=e.target.closest('[data-tab="calendar"]');
-    if(tab) window.setTimeout(ensureCalendarVisible,120);
-  });
+  function recover(){try{initCalendarRecovery();}catch(e){console.error('Calendar recovery init failed',e);}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',recover,{once:true});else recover();
+  window.addEventListener('load',function(){window.setTimeout(recover,150);window.setTimeout(recover,900);});
+  document.addEventListener('click',function(e){if(e.target.closest('[data-tab="calendar"]'))window.setTimeout(recover,180);});
 })();
 </script>
 
