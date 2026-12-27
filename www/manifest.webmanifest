@@ -2,7 +2,7 @@
   "name": "My Day — планируй. Успевай. Живи.",
   "short_name": "My Day",
   "description": "Личный ежедневник: задачи, цели, заметки и фокус",
-  "start_url": "./index.html",
+  "start_url": "./index.html?v=27",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
