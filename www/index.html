@@ -105,13 +105,27 @@ header .hero-clock{margin:0 auto!important;gap:2px!important}
 header .hero-time .digit-box{min-width:32px!important;height:38px!important;font-size:25px!important;padding:0 5px!important}
 header .hero-date{font-size:11px!important}
 main{padding-top:8px!important}
+
+/* Calendar controls, clear date states and schedule time picker */
+.nav-arrow{display:grid;place-items:center;flex:none}
+.nav-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+#calendarGrid .day.today{border:2px solid #22bfff!important;outline:2px solid rgba(34,191,255,.25)!important;outline-offset:1px;background:rgba(34,191,255,.2)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(34,191,255,.1),0 5px 16px rgba(34,191,255,.2)!important}
+#calendarGrid .day.past{opacity:.42;color:#8b929f}
+#calendarGrid .day.past small{opacity:.55}
+.calendar-time-field{min-width:0;display:flex;flex-direction:column;gap:5px}
+.calendar-time-field label{font-size:12px;font-weight:700;color:var(--muted)}
+.calendar-time-field input{width:100%;min-height:46px;cursor:pointer;color-scheme:dark}
+#calendarEntryForm .calendar-time-field input:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+#calendarToast{position:fixed;z-index:300;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:12px 20px;border-radius:14px;background:#15803d;color:#fff;font-weight:750;box-shadow:0 12px 34px rgba(0,0,0,.32);transition:opacity .2s,transform .2s}
+#calendarToast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.calendar-time-field{grid-column:1}.calendar-time-field input{min-height:50px}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <div class="brand">
-      <a class="brand-home" href="./" aria-label="На главную" title="На главную"><img class="brand-logo" id="brandLogoImg" src="icon.svg" alt="My Day" width="92" height="92"></a>
+      <a class="brand-home" href="./" aria-label="На главную" title="На главную"><svg class="brand-logo" id="brandLogoImg" viewBox="0 0 512 512" role="img" aria-label="My Day" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="md-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102c68"/><stop offset=".52" stop-color="#111a3d"/><stop offset="1" stop-color="#21145b"/></linearGradient><linearGradient id="md-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#32c8ff"/><stop offset=".55" stop-color="#477dff"/><stop offset="1" stop-color="#9b62ff"/></linearGradient><linearGradient id="md-check" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28cfff"/><stop offset="1" stop-color="#2877ff"/></linearGradient></defs><rect x="18" y="18" width="476" height="476" rx="112" fill="url(#md-bg)" stroke="url(#md-rim)" stroke-width="8"/><circle cx="250" cy="248" r="151" fill="none" stroke="#f8fbff" stroke-width="27"/><path d="M250 129v31M250 336v31M131 248h31M250 248l-69-76M250 248l82-37" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="250" cy="248" r="15" fill="#fff"/><path d="M286 291l48 48 105-112" fill="none" stroke="url(#md-check)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M105 405c67 61 188 83 293 26" fill="none" stroke="url(#md-rim)" stroke-width="12" stroke-linecap="round"/></svg></a>
       <span class="brand-text">MY DAY</span>
     </div>
     <div class="clock-block">
@@ -137,7 +151,7 @@ main{padding-top:8px!important}
   </div>
 </header>
 <main>
-  <div class="mobile-clock" aria-label="Текущие дата и время"><img class="mobile-logo" src="icon.svg" alt="My Day" width="92" height="92"><div class="mobile-day-number" id="mobileDayNumber" aria-label="Число месяца">—</div><div class="mobile-day-label">сегодня</div><div class="digit-clock" id="mobileLiveTimeDigits" aria-live="polite"></div><div class="clock-date" id="mobileLiveDate">—</div></div>
+  <div class="mobile-clock" aria-label="Текущие дата и время"><svg class="mobile-logo" viewBox="0 0 512 512" role="img" aria-label="My Day" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="md-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102c68"/><stop offset=".52" stop-color="#111a3d"/><stop offset="1" stop-color="#21145b"/></linearGradient><linearGradient id="md-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#32c8ff"/><stop offset=".55" stop-color="#477dff"/><stop offset="1" stop-color="#9b62ff"/></linearGradient><linearGradient id="md-check" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28cfff"/><stop offset="1" stop-color="#2877ff"/></linearGradient></defs><rect x="18" y="18" width="476" height="476" rx="112" fill="url(#md-bg)" stroke="url(#md-rim)" stroke-width="8"/><circle cx="250" cy="248" r="151" fill="none" stroke="#f8fbff" stroke-width="27"/><path d="M250 129v31M250 336v31M131 248h31M250 248l-69-76M250 248l82-37" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="250" cy="248" r="15" fill="#fff"/><path d="M286 291l48 48 105-112" fill="none" stroke="url(#md-check)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M105 405c67 61 188 83 293 26" fill="none" stroke="url(#md-rim)" stroke-width="12" stroke-linecap="round"/></svg><div class="mobile-day-number" id="mobileDayNumber" aria-label="Число месяца">—</div><div class="mobile-day-label">сегодня</div><div class="digit-clock" id="mobileLiveTimeDigits" aria-live="polite"></div><div class="clock-date" id="mobileLiveDate">—</div></div>
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="today"><span class="tab-ico">☀️</span> Сегодня</button>
     <button class="tab" data-tab="calendar"><span class="tab-ico">📅</span> Календарь</button>
@@ -150,7 +164,7 @@ main{padding-top:8px!important}
     <div id="taskList"></div></div></section>
   <section id="calendar" class="view">
     <div class="panel">
-      <div class="panel-head"><button class="nav-arrow" id="prevMonth" type="button" aria-label="Предыдущий месяц">‹</button><div class="calendar-nav"><select id="monthPicker" aria-label="Месяц"></select><select id="yearPicker" aria-label="Год"></select></div><button class="nav-arrow" id="nextMonth" type="button" aria-label="Следующий месяц">›</button></div>
+      <div class="panel-head"><button class="nav-arrow" id="prevMonth" type="button" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="calendar-nav"><select id="monthPicker" aria-label="Месяц"></select><select id="yearPicker" aria-label="Год"></select></div><button class="nav-arrow" id="nextMonth" type="button" aria-label="Следующий месяц"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
       <p class="muted" id="calendarHint" style="margin:0 0 12px">Выберите день, чтобы посмотреть или добавить записи.</p>
       <div class="grid" id="calendarGrid" aria-label="Календарь месяца"></div>
       <div class="panel-head" style="margin-top:16px"><span class="pill" id="calTitle"></span><span class="pill" id="calWeekNum"></span><button class="ghost" id="calTodayBtn" type="button">Сегодня</button></div>
@@ -160,7 +174,7 @@ main{padding-top:8px!important}
       <div id="calendarSchedule"></div>
       <form id="calendarEntryForm" class="calendar-entry-form">
         <input id="calendarEntryTitle" maxlength="160" placeholder="Что запланировано?" required>
-        <input id="calendarEntryTime" type="time" aria-label="Время">
+        <div class="calendar-time-field"><label for="calendarEntryTime">Время</label><input id="calendarEntryTime" type="time" step="60" aria-label="Время события"></div>
         <textarea id="calendarEntryDescription" maxlength="2000" placeholder="Описание или подробности (необязательно)"></textarea>
         <div class="file-tools" style="grid-column:1/-1"><label class="file-pick" for="calendarEntryFiles">📎 Прикрепить файл</label><input id="calendarEntryFiles" data-attach-target="calendar" type="file" multiple hidden><span class="file-hint">Любой формат · до 10 МБ на файл</span></div>
         <div id="calendarPendingFiles" class="attachment-list" style="grid-column:1/-1"></div>
@@ -215,11 +229,7 @@ main{padding-top:8px!important}
 <button type="button" class="mobile-fab" id="mobileFab" aria-label="Добавить">＋</button>
 <div id="deferredTitle" class="hidden"></div><div id="deferredList" class="hidden"></div>
 
-<script type="module">
-import { LOGO_DATA } from "./logo-data.js";
-const img = document.getElementById("brandLogoImg");
-if (img && LOGO_DATA) img.src = LOGO_DATA;
-</script>
+
 <script>
 /* Independent date/time renderer: works even if the application module fails. */
 (function () {
@@ -274,7 +284,7 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=25"></script>
+<script type="module" src="./app.js?v=26"></script>
 <script>
 /* Calendar recovery renderer. The native app renderer may replace this grid when it starts. */
 (function(){
@@ -332,5 +342,5 @@ if (img && LOGO_DATA) img.src = LOGO_DATA;
 })();
 </script>
 
-</body>
+<div id="calendarToast" role="status" aria-live="polite">Добавлено</div>\n</body>
 </html>
