@@ -31,7 +31,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   const url = new URL(request.url);
   const isPage = request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/");
-  const isAppCode = /\\.(?:js|mjs|css)$/.test(url.pathname);
+  const isAppCode = /\.(?:js|mjs|css)$/.test(url.pathname);
   const networkFirst = isPage || isAppCode;
   event.respondWith(
     networkFirst
