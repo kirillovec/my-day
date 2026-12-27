@@ -1,8 +1,8 @@
-const CACHE = "my-day-v26";
+const CACHE = "my-day-v27";
 const FILES = [
   "./",
   "./index.html",
-  "./app.js?v=26",
+  "./app.js?v=27",
   "./logo-data.js",
   "./manifest.webmanifest",
   "./cloud.js",
@@ -30,12 +30,12 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   const url = new URL(request.url);
-  const isPage = request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/");
-  const isAppCode = /\.(?:js|mjs|css)$/.test(url.pathname);
-  const networkFirst = isPage || isAppCode;
+  const isPage = request.mode === "navigate" || /\\.(?:html)$/.test(url.pathname) || url.pathname.endsWith("/");
+  const isAppAsset = /\\.(?:js|mjs|css|json|webmanifest|svg)$/.test(url.pathname);
+  const networkFirst = isPage || isAppAsset;
   event.respondWith(
     networkFirst
-      ? fetch(request).then(response => {
+      ? fetch(request, { cache: "no-store" }).then(response => {
           if (response.ok) {
             const copy = response.clone();
             caches.open(CACHE).then(cache => cache.put(request, copy));
