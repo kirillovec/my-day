@@ -282,4 +282,4 @@ safeOn('leaveSpaceBtn','onclick',()=>{if(cloudChannelCleanup){cloudChannelCleanu
 try{applyI18n()}catch(e){console.error('clock locale init',e)}
 try{updateLiveClock();setInterval(updateLiveClock,1000)}catch(e){console.error('clock init',e)}
 try{ensurePeople();applyTheme();applyI18n();updateLiveClock();loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}try{setInterval(()=>{if(authSession&&activeSpaceId)refreshCloudPeople()},60000)}catch(e){}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=27',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('My Day update check failed',err)))}
