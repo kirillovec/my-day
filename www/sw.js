@@ -30,8 +30,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   const url = new URL(request.url);
-  const isPage = request.mode === "navigate" || /\\.(?:html)$/.test(url.pathname) || url.pathname.endsWith("/");
-  const isAppAsset = /\\.(?:js|mjs|css|json|webmanifest|svg)$/.test(url.pathname);
+  const isPage = request.mode === "navigate" || /\.(?:html)$/.test(url.pathname) || url.pathname.endsWith("/");
+  const isAppAsset = /\.(?:js|mjs|css|json|webmanifest|svg)$/.test(url.pathname);
   const networkFirst = isPage || isAppAsset;
   event.respondWith(
     networkFirst
