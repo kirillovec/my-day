@@ -52,7 +52,7 @@ jobs:
               small{display:block;margin-top:22px;color:#94a3b8}
             </style>
           </head>
-          <body><main><div class="mark" aria-hidden="true">✓</div><h1>My Day обновляется</h1><p>На сайте проводятся временные технические работы.</p><p>Мы устанавливаем обновления и проверяем, чтобы календарь, расписание и остальные разделы работали правильно.</p><div class="status"><span class="dot"></span>Обновление и проверка</div><p>Пожалуйста, не закрывайте эту страницу надолго. После завершения работ сайт автоматически откроется.</p><small>My Day · Планируй. Успевай. Живи.</small></main></body>
+          <body><main><div class="mark" aria-hidden="true">✓</div><h1>My Day обновляется</h1><p>На сайте проводятся временные технические работы.</p><p>Мы устанавливаем обновления и проверяем, чтобы календарь, расписание и остальные разделы работали правильно.</p><div class="status"><span class="dot"></span>Обновление и проверка</div><p>Пожалуйста, не закрывайте эту страницу надолго. После завершения работ сайт автоматически откроется.</p><small>My Day · Планируй. Успевай. Живи.</small></main><script>setInterval(()=>location.replace(location.pathname+"?maintenance-check="+Date.now()),15000);</script></body>
           </html>
           EOF
           test -s maintenance/index.html
