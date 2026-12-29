@@ -160,7 +160,7 @@ main{padding-top:8px!important}
     <button class="tab" data-tab="habits"><span class="tab-ico">🗃️</span> Архив</button>
   </nav>
   <section id="today" class="view active"><div class="panel"><div class="panel-head"><h2 id="tasksTitle">Задачи на сегодня</h2><span class="pill" id="taskCount">0</span></div>
-    <form class="form" id="taskForm"><input id="taskInput" placeholder="Что нужно сделать?..." maxlength="120" required><input id="taskTime" type="time"><select id="taskRepeat"><option value="">Один раз</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option></select><select id="taskPriority" aria-label="Приоритет"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select><select id="taskCategory" aria-label="Категория"><option value="personal">Личное</option><option value="work">Работа</option><option value="home">Дом</option><option value="health">Здоровье</option></select><select id="taskPerson" aria-label="Исполнитель"><option value="">Исполнитель</option></select><button class="primary" type="submit">Добавить</button></form><div class="file-tools"><label class="file-pick" for="taskFiles">📎 Прикрепить файл</label><input id="taskFiles" data-attach-target="task" type="file" multiple hidden><span class="file-hint">Любой формат · до 10 МБ на файл</span></div><div id="taskPendingFiles" class="attachment-list"></div>
+    <form class="form" id="taskForm"><input id="taskInput" placeholder="Что нужно сделать?..." maxlength="120" required><input id="taskTime" type="time"><select id="taskRepeat"><option value="">Один раз</option><option value="daily">Каждый день</option><option value="yearly">Каждый год</option></select><select id="taskPriority" aria-label="Приоритет"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select><select id="taskPerson" aria-label="Исполнитель"><option value="">Исполнитель</option></select><button class="primary" type="submit">Добавить</button></form><div class="file-tools"><label class="file-pick" for="taskFiles">📎 Прикрепить файл</label><input id="taskFiles" data-attach-target="task" type="file" multiple hidden><span class="file-hint">Любой формат · до 10 МБ на файл</span></div><div id="taskPendingFiles" class="attachment-list"></div>
     <div id="taskList"></div></div></section>
   <section id="calendar" class="view">
     <div class="panel">
@@ -284,7 +284,7 @@ main{padding-top:8px!important}
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=27"></script>
+<script type="module" src="./app.js?v=28"></script>
 <script>
 /* Calendar recovery renderer. The native app renderer may replace this grid when it starts. */
 (function(){
