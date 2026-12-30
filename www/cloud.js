@@ -284,7 +284,7 @@ export async function cloudSubscribe(session, onChange) {
   return () => c.removeChannel(channel);
 }
 
-export async function cloudSpaceMembers(spaceId){const {data,error}=await (await getClient()).rpc("get_my_day_space_members",{p_space_id:spaceId});if(error)throw error;return Array.isArray(data)?data:[]}export async function cloudSetSpaceName(spaceId,name){const {error}=await (await getClient()).rpc("set_my_space_name",{p_space_id:spaceId,p_display_name:name||""});if(error)throw error}export async function cloudCreateSpace() {
+export async function cloudSpaceMembers(spaceId){const {data,error}=await (await getClient()).rpc("get_my_day_space_members",{p_space_id:spaceId});if(error)throw error;return Array.isArray(data)?data:[]}export async function cloudSetSpaceName(spaceId,name){const {error}=await (await getClient()).rpc("set_my_space_name",{p_space_id:spaceId,p_display_name:name||""});if(error)throw error}export async function cloudSubscribeSpaceMembers(spaceId,onChange){const c=await getClient();const channel=c.channel("my-day-space-members-"+spaceId).on("postgres_changes",{event:"*",schema:"public",table:"shared_space_members",filter:"space_id=eq."+spaceId},async()=>{try{await onChange()}catch(e){console.warn("members realtime",e)}}).subscribe();return()=>c.removeChannel(channel)}export async function cloudCreateSpace() {
   const c = await getClient();
   const { data, error } = await c.rpc("create_my_day_space");
   if (error) throw error;
