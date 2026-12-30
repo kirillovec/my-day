@@ -3,8 +3,7 @@ const PRECACHE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg",
-  "./logo-data.js"
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
