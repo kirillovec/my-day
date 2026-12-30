@@ -25,10 +25,10 @@ jobs:
         run: |
           test -s www/index.html
           test -s www/app.js
-          test -s www/sw.js
+          test -s www/public/sw.js
           node --input-type=module --check < www/app.js
-          grep -q 'app.js?v=27' www/index.html
-          grep -q 'my-day-v27' www/sw.js
+          grep -q 'app.js?v=28' www/index.html
+          grep -q 'my-day-v28' www/public/sw.js
           echo "My Day app files and cache versions are valid"
 
       - name: Prepare temporary maintenance page
