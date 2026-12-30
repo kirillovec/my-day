@@ -109,9 +109,9 @@ main{padding-top:8px!important}
 /* Calendar controls, clear date states and schedule time picker */
 .nav-arrow{display:grid;place-items:center;flex:none}
 .nav-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
-#calendarGrid .day.today{border:2px solid #22bfff!important;outline:2px solid rgba(34,191,255,.25)!important;outline-offset:1px;background:rgba(34,191,255,.2)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(34,191,255,.1),0 5px 16px rgba(34,191,255,.2)!important}
-#calendarGrid .day.past{opacity:.42;color:#8b929f}
-#calendarGrid .day.past small{opacity:.55}
+#calendarGrid .day.today{border:2px solid #22bfff!important;outline:0!important;outline-offset:1px;background:#1e9bff!important;color:#fff!important;box-shadow:0 0 3px rgba(34,191,255,.1),0 5px 16px rgba(34,191,255,.2)!important}
+#calendarGrid .day.past{opacity:.34;color:#6f7684}
+#calendarGrid .day.past small{opacity:.45}#calendarGrid .day.past.selected{opacity:.72;background:#2b5f96!important;color:#e9f2ff!important;outline:1.5px solid rgba(34,191,255,.4)!important;border:0!important;box-shadow:none!important}
 .calendar-time-field{min-width:0;display:flex;flex-direction:column;gap:5px}
 .calendar-time-field label{font-size:12px;font-weight:700;color:var(--muted)}
 .calendar-time-field input{width:100%;min-height:46px;cursor:pointer;color-scheme:dark}
