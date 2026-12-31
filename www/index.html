@@ -10,8 +10,10 @@
 <script>
 /* Set a safe initial theme before the app module loads. */
 try {
-  localStorage.setItem('my-day-theme','dark');
-  document.documentElement.setAttribute('data-theme','dark');
+  const initialTheme = localStorage.getItem('my-day-theme') || 'dark';
+  if (!localStorage.getItem('my-day-theme')) localStorage.setItem('my-day-theme', initialTheme);
+  if (initialTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
 } catch (_) {}
 </script>
 <link rel="preconnect" href="https://hbxywniuouwyydgnildc.supabase.co" crossorigin>
@@ -19,7 +21,7 @@ try {
 <meta name="description" content="2SPACE — общие планы и жизнь вдвоём">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>My Day — Планируй. Успевай. Живи.</title>
+<title>2SPACE — общие планы и жизнь вдвоём</title>
 <style>
 /* logo sizing is defined with the main header styles */
 .archive-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.archive-day{min-height:54px;border:1px solid var(--line);border-radius:11px;background:var(--bg-elev);color:var(--ink);font-weight:650}.archive-day.has-changes{border-color:var(--primary);background:var(--primary-soft)}.archive-day.today{outline:2px solid var(--primary)}.archive-day:disabled{opacity:.12;cursor:default}
