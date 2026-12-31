@@ -1,4 +1,4 @@
-name: Build My Day Windows installer
+name: Build 2SPACE Windows installer
 
 on:
   workflow_dispatch:
@@ -26,15 +26,15 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: my-day-windows-installer
+          name: 2space-windows-installer
           path: release/*.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish installer download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: my-day-windows-${{ github.run_number }}
-          name: My Day Windows build ${{ github.run_number }}
+          tag_name: 2space-windows-${{ github.run_number }}
+          name: 2SPACE Windows build ${{ github.run_number }}
           body: |
             Unsigned Windows x64 NSIS installer built from the main branch.
             Intended for direct testing; Windows SmartScreen may show a publisher warning for unsigned installers.
