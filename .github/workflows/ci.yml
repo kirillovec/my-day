@@ -1,0 +1,47 @@
+name: 2SPACE CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "fix/**"
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < www/app.js
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline scripts found');
+          for (const [index, source] of scripts.entries()) {
+            const result = spawnSync(process.execPath, ['--check', '--input-type=commonjs'], { input: source, encoding: 'utf8' });
+            if (result.status !== 0) throw new Error('Inline script ' + (index + 1) + ': ' + result.stderr);
+          }
+          console.log('Validated ' + scripts.length + ' inline scripts');
+          NODE
+      - name: Build web app
+        run: npm run build
+      - name: Validate app metadata and cache versions
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('www/public/manifest.webmanifest','utf8'))"
+          grep -q 'app.js?v=29' www/index.html
+          grep -q 'my-day-v29' www/public/sw.js
+          grep -q '2SPACE' www/public/manifest.webmanifest
