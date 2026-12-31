@@ -1,8 +1,8 @@
 {
-  "name": "My Day — планируй. Успевай. Живи.",
-  "short_name": "My Day",
-  "description": "Личный ежедневник: задачи, цели, заметки и фокус",
-  "start_url": "./index.html?v=28",
+  "name": "2SPACE — общие планы и жизнь вдвоём",
+  "short_name": "2SPACE",
+  "description": "Совместный календарь, планы, задачи, заметки и воспоминания для двоих",
+  "start_url": "./index.html?v=29",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

@@ -1,4 +1,4 @@
-name: Deploy My Day web app to GitHub Pages
+name: Deploy 2SPACE web app to GitHub Pages
 
 on:
   push:
@@ -27,9 +27,9 @@ jobs:
           test -s www/app.js
           test -s www/public/sw.js
           node --input-type=module --check < www/app.js
-          grep -q 'app.js?v=28' www/index.html
-          grep -q 'my-day-v28' www/public/sw.js
-          echo "My Day app files and cache versions are valid"
+          grep -q 'app.js?v=29' www/index.html
+          grep -q 'my-day-v29' www/public/sw.js
+          echo "2SPACE app files and cache versions are valid"
 
       - name: Prepare temporary maintenance page
         run: |
@@ -43,7 +43,7 @@ jobs:
             <meta name="robots" content="noindex,nofollow">
             <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
             <meta name="theme-color" content="#0b1024">
-            <title>My Day — технические работы</title>
+            <title>2SPACE — технические работы</title>
             <style>
               *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 80% 10%,#153b69 0,transparent 45%),#090d18;color:#f8fafc;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
               main{width:min(560px,100%);padding:36px 28px;border:1px solid #334155;border-radius:24px;background:rgba(18,25,42,.92);box-shadow:0 24px 80px #0008;text-align:center}
@@ -52,7 +52,7 @@ jobs:
               small{display:block;margin-top:22px;color:#94a3b8}
             </style>
           </head>
-          <body><main><div class="mark" aria-hidden="true">✓</div><h1>My Day обновляется</h1><p>На сайте проводятся временные технические работы.</p><p>Мы устанавливаем обновления и проверяем, чтобы календарь, расписание и остальные разделы работали правильно.</p><div class="status"><span class="dot"></span>Обновление и проверка</div><p>Пожалуйста, не закрывайте эту страницу надолго. После завершения работ сайт автоматически откроется.</p><small>My Day · Планируй. Успевай. Живи.</small></main><script>setInterval(()=>location.replace(location.pathname+"?maintenance-check="+Date.now()),15000);</script></body>
+          <body><main><div class="mark" aria-hidden="true">✓</div><h1>2SPACE обновляется</h1><p>На сайте проводятся временные технические работы.</p><p>Мы устанавливаем обновления и проверяем, чтобы календарь, расписание и остальные разделы работали правильно.</p><div class="status"><span class="dot"></span>Обновление и проверка</div><p>Пожалуйста, не закрывайте эту страницу надолго. После завершения работ сайт автоматически откроется.</p><small>2SPACE · общие планы и жизнь вдвоём</small></main><script>setInterval(()=>location.replace(location.pathname+"?maintenance-check="+Date.now()),15000);</script></body>
           </html>
           EOF
           test -s maintenance/index.html
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: deploy-maintenance
     steps:
-      - name: Publish the fully updated My Day app
+      - name: Publish the fully updated 2SPACE app
         id: deployment
         uses: actions/deploy-pages@v4
         with:
