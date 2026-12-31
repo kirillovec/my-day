@@ -28,7 +28,7 @@ jobs:
           import fs from 'node:fs';
           import { spawnSync } from 'node:child_process';
           const html = fs.readFileSync('www/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1]).filter(source => source.trim());
           if (!scripts.length) throw new Error('No inline scripts found');
           for (const [index, source] of scripts.entries()) {
