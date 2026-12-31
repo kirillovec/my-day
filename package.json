@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "com.myday.planner",
-    "productName": "My Day",
+    "productName": "2SPACE",
     "directories": {
       "output": "release"
     },
@@ -48,10 +48,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "My Day"
+      "shortcutName": "2SPACE"
     }
   },
   "main": "electron/main.cjs",
-  "description": "My Day cross-platform daily planner",
-  "author": "My Day"
+  "description": "2SPACE shared plans and daily organizer for two",
+  "author": "2SPACE"
 }
