@@ -1,4 +1,4 @@
-name: Build My Day Android APK
+name: Build 2SPACE Android APK
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ env:
 
 jobs:
   android:
-    name: Build unified My Day Android app
+    name: Build unified 2SPACE Android app
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -53,29 +53,29 @@ jobs:
           NODE
       - name: Run native unit tests
         run: gradle --no-daemon --stacktrace -p android-native :app:testDebugUnitTest
-      - name: Build My Day APK
+      - name: Build 2SPACE APK
         run: |
           gradle --no-daemon --stacktrace -p android-native \
             -PSUPABASE_URL="$SUPABASE_URL" \
             -PSUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             :app:assembleDebug
       - name: Prepare APK
-        run: cp android-native/app/build/outputs/apk/debug/app-debug.apk My-Day.apk
+        run: cp android-native/app/build/outputs/apk/debug/app-debug.apk 2SPACE.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: my-day-android-apk
+          name: 2space-android-apk
           path: My-Day.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: my-day-build-${{ github.run_number }}
-          name: My Day Android build ${{ github.run_number }}
+          tag_name: 2space-build-${{ github.run_number }}
+          name: 2SPACE Android build ${{ github.run_number }}
           body: |
-            Unified My Day Android application.
-            The app includes the native shared-space features and the embedded My Day web planner.
+            Unified 2SPACE Android application.
+            The app includes the native shared-space features and the embedded 2SPACE web planner.
             Debug-signed testing APK; not a Play Store production-signed release.
           files: My-Day.apk
           make_latest: true
