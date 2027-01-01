@@ -1,0 +1,42 @@
+name: Cleanup old releases
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+            const keep = 3;
+            const groups = {};
+            for (const r of releases) {
+              const m = r.tag_name.match(/^(.*)-(\d+)$/);
+              const key = m ? m[1] : 'other';
+              (groups[key] = groups[key] || []).push(r);
+            }
+            let deleted = 0;
+            for (const list of Object.values(groups)) {
+              list.sort((a, b) => {
+                const na = parseInt(a.tag_name.split('-').pop(), 10) || 0;
+                const nb = parseInt(b.tag_name.split('-').pop(), 10) || 0;
+                return nb - na;
+              });
+              for (const r of list.slice(keep)) {
+                await github.rest.repos.deleteRelease({ owner: context.repo.owner, repo: context.repo.repo, release_id: r.id });
+                deleted++;
+                core.info('deleted ' + r.tag_name);
+              }
+            }
+            core.info('total deleted: ' + deleted);
