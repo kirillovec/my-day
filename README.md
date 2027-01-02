@@ -1,6 +1,6 @@
-# My Day — единое приложение и ежедневник
+#  SyncDay — единое приложение и ежедневник
 
-My Day объединяет веб-планировщик и нативное Android-приложение. Веб-версия доступна на [kirillovec.ru/my-day](https://kirillovec.ru/my-day/).
+ SyncDay объединяет веб-планировщик и нативное Android-приложение. Веб-версия доступна на [kirillovec.ru/my-day](https://kirillovec.ru/my-day/).
 
 ## Возможности
 
@@ -15,7 +15,7 @@ My Day объединяет веб-планировщик и нативное An
 
 Android APK собирается из нативного проекта `android-native/`, а не генерируется заново через Capacitor. GitHub Actions запускает unit-тесты и публикует `My-Day.apk`.
 
-Идентификатор приложения сохранён как `com.duo.app`, чтобы ранее установленная версия ANNA могла обновиться без удаления. Пользовательское название и значок заменены на My Day. Старые `anna://` ссылки оставлены как совместимые алиасы; новые ссылки используют `myday://`.
+Идентификатор приложения сохранён как `com.duo.app`, чтобы ранее установленная версия ANNA могла обновиться без удаления. Пользовательское название и значок заменены на  SyncDay. Старые `anna://` ссылки оставлены как совместимые алиасы; новые ссылки используют `myday://`.
 
 ## Windows
 
@@ -25,7 +25,7 @@ npm run desktop:dev
 npm run desktop:dist
 ```
 
-Артефакт Windows создаётся в `release/`. Workflow `Build My Day Windows installer` собирает его при каждом push в `main`/`master` и публикует как артефакт `my-day-windows-installer` и как Release-файл.
+Артефакт Windows создаётся в `release/`. Workflow `Build  SyncDay Windows installer` собирает его при каждом push в `main`/`master` и публикует как артефакт `my-day-windows-installer` и как Release-файл.
 
 ## Supabase и важное ограничение объединения данных
 
