@@ -65,7 +65,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: 2space-android-apk
-          path: My-Day.apk
+          path: 2SPACE.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK download
@@ -77,5 +77,5 @@ jobs:
             Unified 2SPACE Android application.
             The app includes the native shared-space features and the embedded 2SPACE web planner.
             Debug-signed testing APK; not a Play Store production-signed release.
-          files: My-Day.apk
+          files: 2SPACE.apk
           make_latest: true
