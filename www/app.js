@@ -36,7 +36,7 @@ fr:{heroTitle:'Planifie. Agis.',heroSub:'Ta journée sous contrôle',total:'Tâc
 let lang=localStorage.getItem(LANG_KEY)||'ru';if(!i18n[lang])lang='ru';let t=i18n[lang];
 let region=localStorage.getItem(REGION_KEY)||'local';
 let hourFmt=localStorage.getItem(HOUR_FMT_KEY)||'24';
-let override=null;try{override=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||'null')}catch{}
+let override=null;try{override=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||'null')}catch{}try{if(override&&override.date&&override.date<localDateISO(new Date())){override=null;localStorage.removeItem(OVERRIDE_KEY)}}catch(_e){}
 let theme=localStorage.getItem(THEME_KEY)||'dark';if(!localStorage.getItem('my-day-theme-migrated-v11')){theme='dark';localStorage.setItem(THEME_KEY,theme);localStorage.setItem('my-day-theme-migrated-v11','1')}
 let alarms=[];try{alarms=JSON.parse(localStorage.getItem(ALARMS_KEY)||'[]')}catch{}
 const firedAlarms=new Set();
@@ -282,4 +282,4 @@ safeOn('leaveSpaceBtn','onclick',()=>{if(cloudChannelCleanup){cloudChannelCleanu
 try{applyI18n()}catch(e){console.error('clock locale init',e)}
 try{updateLiveClock();setInterval(updateLiveClock,1000)}catch(e){console.error('clock init',e)}
 try{ensurePeople();applyTheme();applyI18n();updateLiveClock();loadWeather();updatePomo();updateSw();updateCd();render();initCloudAuth()}catch(e){console.error('init',e)}try{setInterval(()=>{if(authSession&&activeSpaceId)refreshCloudPeople()},300000)}catch(e){}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=28',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('2SPACE update check failed',err)))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('2SPACE update check failed',err)))}
