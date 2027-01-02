@@ -241,7 +241,7 @@ main{padding-top:8px!important}
 /* Independent date/time renderer: works even if the application module fails. */
 (function () {
   function paintMyDayClock() {
-    var now = new Date(); var LANGS = {ru:'ru-RU',en:'en-GB',zh:'zh-CN',de:'de-DE',fr:'fr-FR'}; var locale = LANGS[(localStorage.getItem('my-day-lang')||'ru')] || 'ru-RU'; if (localStorage.getItem('my-day-lang') === 'en' && localStorage.getItem('my-day-hour-fmt') === '12') locale = 'en-US'; var hh12 = localStorage.getItem('my-day-hour-fmt') === '12'; var region = localStorage.getItem('my-day-region'); var zone = {}; try { if (region && region !== 'local') { new Intl.DateTimeFormat(locale, {timeZone: region}).format(now); zone.timeZone = region; } } catch (e) {}
+    var now = (function(){try{var ov=JSON.parse(localStorage.getItem('my-day-override')||'null');if(ov&&ov.date){var p=ov.date.split('-'),tt=(ov.time||'00:00:00').split(':');return new Date(+p[0],+p[1]-1,+p[2],+tt[0]||0,+tt[1]||0,+tt[2]||0)}}catch(e){}return new Date()})(); var LANGS = {ru:'ru-RU',en:'en-GB',zh:'zh-CN',de:'de-DE',fr:'fr-FR'}; var locale = LANGS[(localStorage.getItem('my-day-lang')||'ru')] || 'ru-RU'; if (localStorage.getItem('my-day-lang') === 'en' && localStorage.getItem('my-day-hour-fmt') === '12') locale = 'en-US'; var hh12 = localStorage.getItem('my-day-hour-fmt') === '12'; var region = localStorage.getItem('my-day-region'); var zone = {}; try { if (region && region !== 'local') { new Intl.DateTimeFormat(locale, {timeZone: region}).format(now); zone.timeZone = region; } } catch (e) {}
     var date = new Intl.DateTimeFormat(locale, {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zone.timeZone
     }).format(now);
@@ -291,7 +291,7 @@ main{padding-top:8px!important}
   window.setInterval(paintMyDayClock, 1000);
 })();
 </script>
-<script type="module" src="./app.js?v=29"></script>
+<script type="module" src="./app.js?v=30"></script>
 <script>
 /* Calendar recovery renderer. The native app renderer may replace this grid when it starts. */
 (function(){
